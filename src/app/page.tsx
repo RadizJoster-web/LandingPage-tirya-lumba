@@ -23,9 +23,9 @@ async function fetchProgramCatalog(): Promise<{
   totalAreas: number;
 }> {
   const [pkgs, locs, areas] = await Promise.all([
-    request<LessonPackage[]>('/packages', { method: 'GET', revalidate: 3600, tags: ['packages'] }),
-    request<Location[]>('/locations', { method: 'GET', revalidate: 3600, tags: ['locations'] }),
-    request<Area[]>('/areas', { method: 'GET', revalidate: 3600, tags: ['areas'] }),
+    request<LessonPackage[]>('/packages', { method: 'GET', revalidate: 60, tags: ['packages'] }),
+    request<Location[]>('/locations', { method: 'GET', revalidate: 0, tags: ['locations'] }),
+    request<Area[]>('/areas', { method: 'GET', revalidate: 60, tags: ['areas'] }),
   ]);
 
   const locationById = new Map(locs.data.map((loc: Location) => [loc.id, loc]));
@@ -64,7 +64,7 @@ async function fetchPublicStats(): Promise<{
     totalInstructors: number;
     totalPools: number;
     totalAreas: number;
-  }>('/stats', { method: 'GET', revalidate: 3600, tags: ['stats'] });
+  }>('/stats', { method: 'GET', revalidate: 60, tags: ['stats'] });
   return res.data;
 }
 
