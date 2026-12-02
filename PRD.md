@@ -1,8 +1,8 @@
 # Frontend Landing Page PRD — PT Tirya Lumba
 ## Dokumen Kebutuhan Produk & Arsitektur Teknis Portal Publik
 
-> **Status:** Resmi — Versi 2.1  
-> **Framework:** Next.js (App Router), React 19, TypeScript, Tailwind CSS  
+> **Status:** Resmi — Versi 2.2  
+> **Framework:** Next.js `16.4.6` (App Router), React 19, TypeScript, Tailwind CSS  
 > **Port Standar:** 3000  
 > **Batasan Kode:** Maksimal 150 baris per file `.ts` / `.tsx`
 
@@ -44,5 +44,6 @@ Mencegah hilangnya data pendaftar saat halaman ter-refresh di tengah proses peng
 
 ## 3. Strategi Pengambilan Data & HTTP Caching
 
-- Master data statis (paket, area, sesi) menggunakan Next.js ISR tag-based revalidation (`revalidate: 3600`).
-- Data lokasi kolam renang (`/locations`) di-fetch secara real-time (`revalidate: 0` + `cache: 'no-store'`) agar perubahan status buka/tutup pendaftaran pelatih langsung terbaca tanpa penundaan cache.
+- Master data statis (paket, area, stats) menggunakan Next.js ISR tag-based revalidation (`revalidate: 60`) yang dipurge instan oleh webhook `/api/revalidate` (`revalidateTag` + `revalidatePath('/', 'layout')`).
+- Data lokasi kolam renang (`/locations`) di-fetch secara real-time (`revalidate: 0` + `cache: 'no-store'`) agar perubahan status buka/tutup pendaftaran pelatih maupun kolam baru langsung terbaca tanpa penundaan cache.
+- Komponen `Modal` menonaktifkan penutupan via klik latar belakang (`closeOnBackdrop: false`) agar input/tampilan pengguna tidak tertutup tidak sengaja.
