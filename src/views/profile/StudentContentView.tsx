@@ -1,6 +1,6 @@
 import React from 'react';
 import { StudentRegistrationSnapshot } from '@/types';
-import { formatRupiah, getSessionTime } from '@/lib/utils';
+import { dayNameFromDate, formatDateId, formatRupiah, getSessionTime } from '@/lib/utils';
 import { StudentSessionProgress } from './StudentSessionProgress';
 import { StudentCoachPanel } from './StudentCoachPanel';
 import { StudentAttendanceHistoryCard } from './StudentAttendanceHistoryCard';
@@ -15,10 +15,13 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
   const isApproved = snapshot.status === 'APPROVED';
   const activeSessions = snapshot.activeSessions ?? 0;
   const timeStr = snapshot.timeRange || getSessionTime(snapshot.firstMeetSession, snapshot.startTime, snapshot.endTime);
+  const dateStr = snapshot.firstMeetDate || '';
+  const dayName = dateStr ? dayNameFromDate(dateStr) : '';
+  const formattedDate = dateStr ? formatDateId(dateStr) : '';
 
   const hasPackage = Boolean(snapshot.packageType);
   const hasPrice = typeof snapshot.packagePrice === 'number' && snapshot.packagePrice > 0;
-  const hasSession = Boolean(snapshot.firstMeetSession);
+  const hasSession = Boolean(snapshot.firstMeetSession || dateStr);
   const hasLocation = Boolean(snapshot.locationLabel);
 
   return (
@@ -56,10 +59,17 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
             )}
             {hasSession && (
               <div>
-                <span className="block text-[11px] font-medium text-slate-400">Jadwal Rutin</span>
-                <span className="font-semibold text-[#1D3557] dark:text-slate-200 mt-0.5 block">
-                  {snapshot.firstMeetSession} {timeStr ? `(${timeStr})` : ''}
-                </span>
+                <span className="block text-[11px] font-medium text-slate-400">Jadwal &amp; Hari Latihan</span>
+                {dayName && (
+                  <span className="font-semibold text-[#1D3557] dark:text-slate-200 mt-0.5 block">
+                    {dayName}, {formattedDate}
+                  </span>
+                )}
+                {snapshot.firstMeetSession && (
+                  <span className="font-medium text-slate-600 dark:text-slate-300 mt-0.5 block">
+                    {snapshot.firstMeetSession} {timeStr ? `(${timeStr} WIB)` : ''}
+                  </span>
+                )}
               </div>
             )}
             {hasLocation && (
