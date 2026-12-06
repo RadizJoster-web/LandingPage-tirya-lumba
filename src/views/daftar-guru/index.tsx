@@ -29,7 +29,7 @@ export default function DaftarGuruParent() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [sessionMap, setSessionMap] = useState<Record<string, SessionSlot[]>>({});
   const [isClosed, setIsClosed] = useState(false);
-  const form = useGuruForm(locations);
+  const form = useGuruForm(locations, user?.email ?? '');
 
   const { isCvUploading, isPhotoUploading, handleCvChange, handlePhotoChange } =
     useGuruUpload({

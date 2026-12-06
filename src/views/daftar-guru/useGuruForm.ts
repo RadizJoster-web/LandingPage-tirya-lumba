@@ -5,7 +5,7 @@ import { saveDraft, loadDraft, clearDraft } from '@/lib/draftStorage';
 
 const DRAFT_KEY = 'tl_draft_guru';
 
-export function useGuruForm(locations: Location[]) {
+export function useGuruForm(locations: Location[], userEmail: string) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,9 +31,10 @@ export function useGuruForm(locations: Location[]) {
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
   const [selectedSlots, setSelectedSlots] = useState<string[]>([]);
 
-  // Pulihkan draf saat halaman dimuat / direfresh
+  // Pulihkan draf milik user saat halaman dimuat / direfresh
   useEffect(() => {
-    const d = loadDraft<any>(DRAFT_KEY);
+    if (!userEmail) return;
+    const d = loadDraft<any>(DRAFT_KEY, userEmail);
     if (!d) return;
     if (d.step) setStep(d.step);
     if (d.name) setName(d.name);
@@ -48,15 +49,19 @@ export function useGuruForm(locations: Location[]) {
     if (d.profilePictureUrl) setProfilePictureUrl(d.profilePictureUrl);
     if (Array.isArray(d.selectedLocationIds)) setSelectedLocationIds(d.selectedLocationIds);
     if (Array.isArray(d.selectedSlots)) setSelectedSlots(d.selectedSlots);
-  }, []);
+  }, [userEmail]);
 
   const persistCurrentDraft = (nextStep: 1 | 2 | 3) => {
-    saveDraft(DRAFT_KEY, {
-      step: nextStep,
-      name, birthDate, gender, phone, domicile,
-      license, experience, shortBio, cvUrl, profilePictureUrl,
-      selectedLocationIds, selectedSlots,
-    });
+    saveDraft(
+      DRAFT_KEY,
+      {
+        step: nextStep,
+        name, birthDate, gender, phone, domicile,
+        license, experience, shortBio, cvUrl, profilePictureUrl,
+        selectedLocationIds, selectedSlots,
+      },
+      userEmail,
+    );
   };
 
   const schedules = useMemo<InstructorScheduleInput[]>(
@@ -134,6 +139,6 @@ export function useGuruForm(locations: Location[]) {
     photoFile, setPhotoFile, profilePictureUrl, setProfilePictureUrl,
     selectedLocationIds, selectedSlots, schedules, scheduleLabels,
     handleToggleLocation, handleToggleSlot, handleNextStep1, handleNextStep2,
-    clearDraft: () => clearDraft(DRAFT_KEY),
+    clearDraft: () => clearDraft(DRAFT_KEY, userEmail),
   };
 }

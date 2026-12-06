@@ -18,6 +18,7 @@ import {
   subscribe,
   updateUser,
 } from '@/services/session-store';
+import { clearAllDrafts } from '@/lib/draftStorage';
 import { AuthContextType } from './types';
 import {
   registerAccount,
@@ -84,6 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback(() => {
     setLiveRegistration(null);
+    clearAllDrafts();
     clearSession();
   }, []);
 

@@ -44,10 +44,11 @@ export default function DaftarMuridParent() {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    const d = loadDraft<{ photoUrl?: string; paymentProofUrl?: string }>(MURID_DRAFT_KEY);
+    if (!user?.email) return;
+    const d = loadDraft<{ photoUrl?: string; paymentProofUrl?: string }>(MURID_DRAFT_KEY, user.email);
     if (d?.photoUrl && !photoUrl) setPhotoUrl(d.photoUrl);
     if (d?.paymentProofUrl && !paymentProofUrl) setPaymentProofUrl(d.paymentProofUrl);
-  }, []);
+  }, [user?.email]);
 
   useEffect(() => {
     if (studentSnapshot?.profilePictureUrl && !photoUrl) {

@@ -20,9 +20,10 @@ export function useMuridForm(
   const bio = useBiodataState(initialSnapshot, currentUser);
   const sel = useClassSelectionState(setErrorMsg);
 
-  // Restore draft on mount
+  // Restore draft on mount / when userEmail is ready
   useEffect(() => {
-    const d = loadDraft<any>(MURID_DRAFT_KEY);
+    if (!userEmail) return;
+    const d = loadDraft<any>(MURID_DRAFT_KEY, userEmail);
     if (!d) return;
     if (d.step) setStep(d.step);
     if (d.name) bio.setName(d.name);
@@ -42,30 +43,34 @@ export function useMuridForm(
     if (d.sessionName) sel.setSessionName(d.sessionName);
     if (d.instructorId) sel.setInstructorId(d.instructorId);
     if (d.paymentMethod) sel.setPaymentMethod(d.paymentMethod);
-  }, []);
+  }, [userEmail]);
 
   const persistDraft = (nextStep?: 1 | 2 | 3, extra?: Record<string, unknown>) => {
-    saveDraft(MURID_DRAFT_KEY, {
-      step: nextStep ?? step,
-      name: bio.name,
-      birthPlace: bio.birthPlace,
-      birthDate: bio.birthDate,
-      gender: bio.gender,
-      address: bio.address,
-      phone: bio.phone,
-      schoolOrOffice: bio.schoolOrOffice,
-      shirtSize: bio.shirtSize,
-      areaId: sel.areaId,
-      locationId: sel.locationId,
-      isCustomLocation: sel.isCustomLocation,
-      customLocationName: sel.customLocationName,
-      packageId: sel.packageId,
-      firstMeetDate: sel.firstMeetDate,
-      sessionName: sel.sessionName,
-      instructorId: sel.instructorId,
-      paymentMethod: sel.paymentMethod,
-      ...extra,
-    });
+    saveDraft(
+      MURID_DRAFT_KEY,
+      {
+        step: nextStep ?? step,
+        name: bio.name,
+        birthPlace: bio.birthPlace,
+        birthDate: bio.birthDate,
+        gender: bio.gender,
+        address: bio.address,
+        phone: bio.phone,
+        schoolOrOffice: bio.schoolOrOffice,
+        shirtSize: bio.shirtSize,
+        areaId: sel.areaId,
+        locationId: sel.locationId,
+        isCustomLocation: sel.isCustomLocation,
+        customLocationName: sel.customLocationName,
+        packageId: sel.packageId,
+        firstMeetDate: sel.firstMeetDate,
+        sessionName: sel.sessionName,
+        instructorId: sel.instructorId,
+        paymentMethod: sel.paymentMethod,
+        ...extra,
+      },
+      userEmail,
+    );
   };
 
   const data = useMuridData({
@@ -130,7 +135,7 @@ export function useMuridForm(
     instructorLoading: data.instructorLoading, areaLocations, locationPackages,
     selectedLocation, selectedPackage, selectedInstructor, coursePrice,
     adminFee, grandTotal, persistDraft,
-    clearDraft: () => clearDraft(MURID_DRAFT_KEY),
+    clearDraft: () => clearDraft(MURID_DRAFT_KEY, userEmail),
   };
 }
 
