@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { canAccessRegistration } from '@/lib/auth/registrationAccess';
 import { Area, Location, SessionSlot } from '@/types';
 import { toErrorMessage } from '@/lib/http';
 import { GuruWizardLayout } from './GuruWizardLayout';
@@ -24,7 +25,8 @@ import {
 
 export default function DaftarGuruParent() {
   const router = useRouter();
-  const { user, isLoading: authLoading, persistRegistration } = useAuth();
+  const { user, registration, isLoading: authLoading, isRegistrationLoading, persistRegistration } = useAuth();
+  const allowed = canAccessRegistration(user, registration);
   const [areas, setAreas] = useState<Area[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
   const [sessionMap, setSessionMap] = useState<Record<string, SessionSlot[]>>({});
@@ -43,8 +45,13 @@ export default function DaftarGuruParent() {
     });
 
   useEffect(() => {
-    if (!authLoading && !user) router.push('/login');
-  }, [user, authLoading, router]);
+    if (authLoading || isRegistrationLoading) return;
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!allowed) router.replace('/profile');
+  }, [user, authLoading, isRegistrationLoading, allowed, router]);
 
   useEffect(() => {
     let active = true;
@@ -113,6 +120,14 @@ export default function DaftarGuruParent() {
       form.setIsSubmitting(false);
     }
   };
+
+  if (authLoading || isRegistrationLoading || !user || !allowed) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-[#00B4D8] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (isClosed) {
     return <CoachClosedNotice />;

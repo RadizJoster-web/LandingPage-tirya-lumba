@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { canAccessRegistration } from '@/lib/auth/registrationAccess';
 import { MuridWizardLayout } from './MuridWizardLayout';
 import { MuridFormSteps } from './MuridFormSteps';
 import { useMuridForm, MURID_DRAFT_KEY } from './useMuridForm';
@@ -15,9 +16,11 @@ export default function DaftarMuridParent() {
     user,
     registration,
     isLoading: authLoading,
+    isRegistrationLoading,
     persistRegistration,
     refreshRegistration,
   } = useAuth();
+  const allowed = canAccessRegistration(user, registration);
 
   const studentSnapshot =
     registration?.kind === 'student' ? registration : null;
@@ -40,8 +43,13 @@ export default function DaftarMuridParent() {
   });
 
   useEffect(() => {
-    if (!authLoading && !user) router.push('/login');
-  }, [user, authLoading, router]);
+    if (authLoading || isRegistrationLoading) return;
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!allowed) router.replace('/profile');
+  }, [user, authLoading, isRegistrationLoading, allowed, router]);
 
   useEffect(() => {
     if (!user?.email) return;
@@ -56,7 +64,7 @@ export default function DaftarMuridParent() {
     }
   }, [studentSnapshot, photoUrl]);
 
-  if (authLoading || !user) {
+  if (authLoading || isRegistrationLoading || !user || !allowed) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-[#00B4D8] border-t-transparent rounded-full animate-spin" />
