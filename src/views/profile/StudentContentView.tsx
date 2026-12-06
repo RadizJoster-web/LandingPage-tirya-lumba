@@ -1,6 +1,6 @@
 import React from 'react';
 import { StudentRegistrationSnapshot } from '@/types';
-import { dayNameFromDate, formatDateId, formatRupiah, getSessionTime } from '@/lib/utils';
+import { formatDateId, formatRupiah, getSessionTime } from '@/lib/utils';
 import { StudentSessionProgress } from './StudentSessionProgress';
 import { StudentCoachPanel } from './StudentCoachPanel';
 import { StudentAttendanceHistoryCard } from './StudentAttendanceHistoryCard';
@@ -16,7 +16,6 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
   const activeSessions = snapshot.activeSessions ?? 0;
   const timeStr = snapshot.timeRange || getSessionTime(snapshot.firstMeetSession, snapshot.startTime, snapshot.endTime);
   const dateStr = snapshot.firstMeetDate || '';
-  const dayName = dateStr ? dayNameFromDate(dateStr) : '';
   const formattedDate = dateStr ? formatDateId(dateStr) : '';
 
   const hasPackage = Boolean(snapshot.packageType);
@@ -60,9 +59,9 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
             {hasSession && (
               <div>
                 <span className="block text-[11px] font-medium text-slate-400">Jadwal &amp; Hari Latihan</span>
-                {dayName && (
+                {formattedDate && (
                   <span className="font-semibold text-[#1D3557] dark:text-slate-200 mt-0.5 block">
-                    {dayName}, {formattedDate}
+                    {formattedDate}
                   </span>
                 )}
                 {snapshot.firstMeetSession && (

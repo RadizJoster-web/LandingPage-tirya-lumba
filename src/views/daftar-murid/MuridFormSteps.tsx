@@ -110,7 +110,7 @@ export const MuridFormSteps: React.FC<MuridFormStepsProps> = ({
           name={form.name}
           locationName={
             form.isCustomLocation
-              ? `Apartemen: ${form.customLocationName || 'Lokasi Sendiri'}`
+              ? `Lokasi Privat: ${form.customLocationName || 'Lokasi Sendiri'}`
               : (form.selectedLocation?.name ?? '-')
           }
           packageType={form.selectedPackage?.type ?? '-'}

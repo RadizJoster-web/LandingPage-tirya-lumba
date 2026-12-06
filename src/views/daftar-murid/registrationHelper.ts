@@ -76,7 +76,7 @@ export function createStudentSnapshot(
     payload,
     result,
     locationLabel: form.isCustomLocation
-      ? `Apartemen: ${form.customLocationName.trim()}`
+      ? `Lokasi Privat: ${form.customLocationName.trim()}`
       : (form.selectedLocation?.name ?? ''),
     packageType: form.selectedPackage?.type ?? '',
     packagePrice: form.grandTotal,

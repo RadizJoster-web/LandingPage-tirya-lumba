@@ -28,7 +28,8 @@ export const StudentScheduleCard: React.FC<StudentScheduleCardProps> = ({
   );
 
   const poolName = snapshot.locationLabel
-    ? snapshot.locationLabel.toLowerCase().startsWith('kolam')
+    ? snapshot.locationLabel.toLowerCase().startsWith('kolam') ||
+      snapshot.locationLabel.toLowerCase().startsWith('lokasi')
       ? snapshot.locationLabel
       : `Kolam Renang ${snapshot.locationLabel}`
     : 'Kolam Mitra Tirya Lumba';
