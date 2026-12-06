@@ -4,6 +4,7 @@ import { TeacherMetricsRow } from './TeacherMetricsRow';
 import { TeacherScheduleCard } from './TeacherScheduleCard';
 import { TeacherQualificationCard } from './TeacherQualificationCard';
 import { TeacherContactCard } from './TeacherContactCard';
+import { TeacherPrivateAttendanceCard } from './TeacherPrivateAttendanceCard';
 
 interface TeacherContentViewProps {
   snapshot: InstructorRegistrationSnapshot;
@@ -32,6 +33,9 @@ export const TeacherContentView: React.FC<TeacherContentViewProps> = ({
 
       {/* Jadwal Mengajar */}
       <TeacherScheduleCard snapshot={snapshot} />
+
+      {/* Absensi Murid Privat (Lokasi Apartemen) */}
+      <TeacherPrivateAttendanceCard />
 
       {/* Kualifikasi */}
       <TeacherQualificationCard snapshot={snapshot} />

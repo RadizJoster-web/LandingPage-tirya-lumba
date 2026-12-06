@@ -35,6 +35,8 @@ export function useMuridForm(
     if (d.shirtSize) bio.setShirtSize(d.shirtSize);
     if (d.areaId) sel.setAreaId(d.areaId);
     if (d.locationId) sel.setLocationId(d.locationId);
+    if (d.isCustomLocation) sel.setIsCustomLocation(Boolean(d.isCustomLocation));
+    if (d.customLocationName) sel.setCustomLocationName(d.customLocationName);
     if (d.packageId) sel.setPackageId(d.packageId);
     if (d.firstMeetDate) sel.setFirstMeetDate(d.firstMeetDate);
     if (d.sessionName) sel.setSessionName(d.sessionName);
@@ -55,6 +57,8 @@ export function useMuridForm(
       shirtSize: bio.shirtSize,
       areaId: sel.areaId,
       locationId: sel.locationId,
+      isCustomLocation: sel.isCustomLocation,
+      customLocationName: sel.customLocationName,
       packageId: sel.packageId,
       firstMeetDate: sel.firstMeetDate,
       sessionName: sel.sessionName,
@@ -66,6 +70,8 @@ export function useMuridForm(
 
   const data = useMuridData({
     locationId: sel.locationId,
+    areaId: sel.areaId,
+    isCustomLocation: sel.isCustomLocation,
     firstMeetDate: sel.firstMeetDate,
     sessionName: sel.sessionName,
     packageId: sel.packageId,
@@ -86,25 +92,19 @@ export function useMuridForm(
     [data.locations, sel.areaId],
   );
 
-  const locationPackages = useMemo(
-    () => data.packages.filter((pkg) => (pkg.locationId ?? pkg.location?.id) === sel.locationId),
-    [data.packages, sel.locationId],
-  );
+  const locationPackages = useMemo(() => {
+    const isPrivat = (type?: string) => (type ?? '').toLowerCase().includes('privat');
+    if (sel.isCustomLocation) {
+      const areaLocIds = new Set(areaLocations.map((l) => l.id));
+      const areaPrivats = data.packages.filter((p) => areaLocIds.has(p.locationId ?? p.location?.id ?? '') && isPrivat(p.type));
+      return (areaPrivats.length > 0 ? areaPrivats : data.packages.filter((p) => isPrivat(p.type))).slice(0, 1);
+    }
+    return data.packages.filter((p) => (p.locationId ?? p.location?.id) === sel.locationId);
+  }, [data.packages, sel.locationId, sel.isCustomLocation, areaLocations]);
 
-  const selectedLocation = useMemo(
-    () => data.locations.find((l) => l.id === sel.locationId),
-    [data.locations, sel.locationId],
-  );
-
-  const selectedPackage = useMemo(
-    () => data.packages.find((p) => p.id === sel.packageId),
-    [data.packages, sel.packageId],
-  );
-
-  const selectedInstructor = useMemo(
-    () => data.instructors.find((i) => i.instructorId === sel.instructorId),
-    [data.instructors, sel.instructorId],
-  );
+  const selectedLocation = useMemo(() => data.locations.find((l) => l.id === sel.locationId), [data.locations, sel.locationId]);
+  const selectedPackage = useMemo(() => data.packages.find((p) => p.id === sel.packageId), [data.packages, sel.packageId]);
+  const selectedInstructor = useMemo(() => data.instructors.find((i) => i.instructorId === sel.instructorId), [data.instructors, sel.instructorId]);
 
   const coursePrice = selectedPackage?.price ?? selectedLocation?.regularPrice ?? 0;
   const adminFee = coursePrice > 0 ? 5000 : 0;

@@ -41,6 +41,10 @@ export interface MuridStep2Props {
   areaLocations: Location[];
   locationId: string;
   onSelectLocation: (v: string) => void;
+  isCustomLocation: boolean;
+  onToggleCustomLocation: (v: boolean) => void;
+  customLocationName: string;
+  setCustomLocationName: (v: string) => void;
   locationPackages: LessonPackage[];
   packageId: string;
   setPackageId: (v: string) => void;

@@ -5,6 +5,8 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
   // Step 2
   const [areaId, setAreaId] = useState('');
   const [locationId, setLocationId] = useState('');
+  const [isCustomLocation, setIsCustomLocation] = useState(false);
+  const [customLocationName, setCustomLocationName] = useState('');
   const [packageId, setPackageId] = useState('');
   const [firstMeetDate, setFirstMeetDate] = useState('');
   const [sessionName, setSessionName] = useState('');
@@ -18,6 +20,8 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
   const onSelectArea = (id: string) => {
     setAreaId(id);
     setLocationId('');
+    setIsCustomLocation(false);
+    setCustomLocationName('');
     setPackageId('');
     setSessionName('');
     setInstructorId('');
@@ -25,6 +29,19 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
 
   const onSelectLocation = (id: string) => {
     setLocationId(id);
+    if (id) {
+      setIsCustomLocation(false);
+      setCustomLocationName('');
+    }
+    setPackageId('');
+    setSessionName('');
+    setInstructorId('');
+  };
+
+  const onToggleCustomLocation = (enabled: boolean) => {
+    setIsCustomLocation(enabled);
+    setLocationId('');
+    if (!enabled) setCustomLocationName('');
     setPackageId('');
     setSessionName('');
     setInstructorId('');
@@ -65,6 +82,11 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
     locationId,
     setLocationId,
     onSelectLocation,
+    isCustomLocation,
+    setIsCustomLocation,
+    onToggleCustomLocation,
+    customLocationName,
+    setCustomLocationName,
     packageId,
     setPackageId,
     firstMeetDate,

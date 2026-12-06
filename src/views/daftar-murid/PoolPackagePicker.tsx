@@ -3,6 +3,7 @@ import { Area, LessonPackage, Location } from '@/types';
 import { Select } from '@/components/ui/Select';
 import { formatRupiah } from '@/lib/utils';
 import { Check } from 'lucide-react';
+import { CustomApartmentPicker } from './CustomApartmentPicker';
 
 interface PoolPackagePickerProps {
   areas: Area[];
@@ -11,6 +12,10 @@ interface PoolPackagePickerProps {
   areaLocations: Location[];
   locationId: string;
   onSelectLocation: (id: string) => void;
+  isCustomLocation: boolean;
+  onToggleCustomLocation: (enabled: boolean) => void;
+  customLocationName: string;
+  setCustomLocationName: (val: string) => void;
   locationPackages: LessonPackage[];
   packageId: string;
   setPackageId: (id: string) => void;
@@ -24,6 +29,10 @@ export const PoolPackagePicker: React.FC<PoolPackagePickerProps> = ({
   areaLocations,
   locationId,
   onSelectLocation,
+  isCustomLocation,
+  onToggleCustomLocation,
+  customLocationName,
+  setCustomLocationName,
   locationPackages,
   packageId,
   setPackageId,
@@ -49,11 +58,17 @@ export const PoolPackagePicker: React.FC<PoolPackagePickerProps> = ({
           label="Lokasi Kolam Renang *"
           value={locationId}
           onChange={(e) => onSelectLocation(e.target.value)}
-          disabled={!areaId || areaLocations.length === 0}
-          helperText={!areaId ? 'Pilih wilayah dahulu' : areaLocations.length === 0 ? 'Belum ada kolam.' : undefined}
+          disabled={!areaId || areaLocations.length === 0 || isCustomLocation}
+          helperText={
+            isCustomLocation ? 'Menggunakan lokasi apartemen sendiri'
+              : !areaId ? 'Pilih wilayah dahulu'
+                : areaLocations.length === 0 ? 'Belum ada kolam.' : undefined
+          }
         >
           <option value="">
-            {!areaId ? 'Pilih wilayah dahulu' : areaLocations.length === 0 ? 'Tidak ada kolam' : 'Pilih Kolam Renang'}
+            {isCustomLocation ? 'Lokasi Apartemen Sendiri (Privat)'
+              : !areaId ? 'Pilih wilayah dahulu'
+                : areaLocations.length === 0 ? 'Tidak ada kolam' : 'Pilih Kolam Renang'}
           </option>
           {areaLocations.map((loc) => (
             <option key={loc.id} value={loc.id}>{loc.name}</option>
@@ -61,13 +76,21 @@ export const PoolPackagePicker: React.FC<PoolPackagePickerProps> = ({
         </Select>
       </div>
 
+      <CustomApartmentPicker
+        areaSelected={Boolean(areaId)}
+        isCustomLocation={isCustomLocation}
+        onToggle={onToggleCustomLocation}
+        customLocationName={customLocationName}
+        onChangeName={setCustomLocationName}
+      />
+
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
           Pilihan Paket Kursus Renang *
         </label>
-        {!locationId ? (
+        {!locationId && !isCustomLocation ? (
           <p className="text-xs text-slate-400 italic p-3 bg-slate-50 rounded-lg border border-slate-200/60 dark:bg-slate-900 dark:border-slate-800">
-            Pilih lokasi kolam renang terlebih dahulu untuk melihat paket yang tersedia.
+            Pilih lokasi kolam renang atau centang opsi apartemen sendiri untuk melihat paket yang tersedia.
           </p>
         ) : locationPackages.length === 0 ? (
           <p className="text-xs text-amber-700 bg-amber-50 p-3 rounded-lg border border-amber-200">

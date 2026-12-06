@@ -79,6 +79,10 @@ export const MuridFormSteps: React.FC<MuridFormStepsProps> = ({
           areaLocations={form.areaLocations}
           locationId={form.locationId}
           onSelectLocation={form.onSelectLocation}
+          isCustomLocation={form.isCustomLocation}
+          onToggleCustomLocation={form.onToggleCustomLocation}
+          customLocationName={form.customLocationName}
+          setCustomLocationName={form.setCustomLocationName}
           locationPackages={form.locationPackages}
           packageId={form.packageId}
           setPackageId={form.setPackageId}
@@ -101,7 +105,11 @@ export const MuridFormSteps: React.FC<MuridFormStepsProps> = ({
       {form.step === 3 && (
         <StepPembayaran
           name={form.name}
-          locationName={form.selectedLocation?.name ?? '-'}
+          locationName={
+            form.isCustomLocation
+              ? `Apartemen: ${form.customLocationName || 'Lokasi Sendiri'}`
+              : (form.selectedLocation?.name ?? '-')
+          }
           packageType={form.selectedPackage?.type ?? '-'}
           instructorName={form.selectedInstructor?.fullName ?? '-'}
           firstMeetDate={form.firstMeetDate}

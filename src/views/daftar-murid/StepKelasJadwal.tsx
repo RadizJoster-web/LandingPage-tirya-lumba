@@ -7,28 +7,12 @@ import { PoolPackagePicker } from './PoolPackagePicker';
 import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 
 export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
-  areas,
-  areaId,
-  setAreaId,
-  areaLocations,
-  locationId,
-  onSelectLocation,
-  locationPackages,
-  packageId,
-  setPackageId,
-  firstMeetDate,
-  setFirstMeetDate,
-  sessions,
-  sessionLoading,
-  sessionName,
-  setSessionName,
-  instructors,
-  instructorLoading,
-  instructorId,
-  setInstructorId,
-  isLoadingData,
-  onSubmit,
-  onBack,
+  areas, areaId, setAreaId, areaLocations, locationId, onSelectLocation,
+  isCustomLocation, onToggleCustomLocation, customLocationName, setCustomLocationName,
+  locationPackages, packageId, setPackageId, firstMeetDate, setFirstMeetDate,
+  sessions, sessionLoading, sessionName, setSessionName,
+  instructors, instructorLoading, instructorId, setInstructorId,
+  isLoadingData, onSubmit, onBack,
 }) => {
   const todayStr = new Date().toISOString().split('T')[0];
 
@@ -41,6 +25,10 @@ export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
         areaLocations={areaLocations}
         locationId={locationId}
         onSelectLocation={onSelectLocation}
+        isCustomLocation={isCustomLocation}
+        onToggleCustomLocation={onToggleCustomLocation}
+        customLocationName={customLocationName}
+        setCustomLocationName={setCustomLocationName}
         locationPackages={locationPackages}
         packageId={packageId}
         setPackageId={setPackageId}
@@ -106,7 +94,13 @@ export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
       </div>
 
       <CoachSelector
-        sessionReady={Boolean(locationId && firstMeetDate && sessionName)}
+        sessionReady={Boolean(
+          (isCustomLocation
+            ? areaId && customLocationName.trim().length >= 5
+            : locationId) &&
+            firstMeetDate &&
+            sessionName,
+        )}
         availableCoaches={instructors}
         isLoading={instructorLoading}
         coachId={instructorId}

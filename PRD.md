@@ -1,7 +1,7 @@
 # Frontend Landing Page PRD — PT Tirya Lumba
 ## Dokumen Kebutuhan Produk & Arsitektur Teknis Portal Publik
 
-> **Status:** Resmi — Versi 2.2  
+> **Status:** Resmi — Versi 2.3  
 > **Framework:** Next.js `16.4.6` (App Router), React 19, TypeScript, Tailwind CSS  
 > **Port Standar:** 3000  
 > **Batasan Kode:** Maksimal 150 baris per file `.ts` / `.tsx`
@@ -19,7 +19,7 @@
    - Jika semua kolam **TUTUP** pendaftaran pelatihnya: Otomatis me-redirect calon pengguna ke `/daftar/murid`.
 3. **Formulir Pendaftaran Murid Multi-Step (`/daftar/murid`):**
    - Step 1: Data diri, kontak, dan unggah pas foto.
-   - Step 2: Pemilihan kolam renang, paket kursus, hari latihan pertama, dan **wajib memilih 1 pelatih yang tersedia** (Mutual Exclusion check).
+   - Step 2: Pemilihan kolam renang (atau opsi **Kolam Apartemen / Lokasi Sendiri** khusus Privat dengan catatan kesesuaian area), paket kursus, hari latihan pertama, dan **wajib memilih 1 pelatih yang tersedia** di kolam atau area tersebut.
    - Step 3: Rincian biaya administrasi & paket, metode pembayaran, serta upload bukti bayar.
 4. **Formulir Pendaftaran Pelatih Multi-Step (`/daftar/guru`):**
    - Proteksi `CoachClosedNotice`: Jika seluruh kolam berstatus TUTUP, form terkunci dan menampilkan notifikasi ramah beserta opsi alternatif.

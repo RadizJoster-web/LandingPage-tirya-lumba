@@ -12,7 +12,10 @@ export interface StudentRegistrationPayload {
   email: string;
   schoolOrOffice: string;
   tshirtSize: ShirtSize;
-  locationId: string;
+  locationId?: string | null;
+  areaId?: string | null;
+  isCustomLocation?: boolean;
+  customLocationName?: string | null;
   packageId: string;
   firstMeetDate: string;
   firstMeetSession: string;

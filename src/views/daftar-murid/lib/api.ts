@@ -31,8 +31,18 @@ export async function fetchMaster() {
   };
 }
 
-export async function fetchSessions(locationId: string, dayOfWeek: string) {
-  const q = new URLSearchParams({ locationId, dayOfWeek });
+export async function fetchSessions(
+  locationId: string,
+  dayOfWeek: string,
+  areaId?: string,
+  isCustomLocation?: boolean,
+) {
+  const q = new URLSearchParams({ dayOfWeek });
+  if (isCustomLocation && areaId) {
+    q.set('areaId', areaId);
+  } else if (locationId) {
+    q.set('locationId', locationId);
+  }
   const res = await request<SessionSlot[]>(`/sessions?${q}`, {
     method: 'GET',
     revalidate: 0,
@@ -42,14 +52,18 @@ export async function fetchSessions(locationId: string, dayOfWeek: string) {
 
 export async function fetchInstructors(p: {
   locationId: string;
+  areaId?: string;
+  isCustomLocation?: boolean;
   dayOfWeek: string;
   sessionName: string;
   packageType?: 'REGULER' | 'PRIVAT';
 }) {
   const q = new URLSearchParams({
-    locationId: p.locationId,
     dayOfWeek: p.dayOfWeek,
     sessionName: p.sessionName,
+    ...(p.isCustomLocation && p.areaId
+      ? { areaId: p.areaId, isCustomLocation: 'true' }
+      : { locationId: p.locationId }),
     ...(p.packageType ? { packageType: p.packageType } : {}),
   });
   // Tier 2: Real-time high-contention data (Wajib no-store)

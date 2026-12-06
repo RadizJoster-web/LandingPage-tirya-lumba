@@ -14,6 +14,8 @@ export { fetchMaster, fetchSessions, fetchInstructors };
 
 interface UseMuridDataParams {
   locationId: string;
+  areaId?: string;
+  isCustomLocation?: boolean;
   firstMeetDate: string;
   sessionName: string;
   packageId?: string;
@@ -22,6 +24,8 @@ interface UseMuridDataParams {
 
 export function useMuridData({
   locationId,
+  areaId,
+  isCustomLocation,
   firstMeetDate,
   sessionName,
   packageId,
@@ -67,12 +71,15 @@ export function useMuridData({
   }, []);
 
   const dayOfWeek = dayNameFromDate(firstMeetDate);
-  const sessionKey =
-    locationId && dayOfWeek ? `${locationId}|${dayOfWeek}` : '';
+  const locOrArea = isCustomLocation ? (areaId ? `AREA:${areaId}` : '') : locationId;
+  const sessionKey = locOrArea && dayOfWeek ? `${locOrArea}|${dayOfWeek}` : '';
 
   const selectedPkg = packages.find((p) => p.id === packageId);
-  const packageType =
-    selectedPkg?.type === 'Privat' ? 'PRIVAT' : selectedPkg ? 'REGULER' : undefined;
+  const packageType = isCustomLocation || selectedPkg?.type === 'Privat'
+    ? 'PRIVAT'
+    : selectedPkg
+      ? 'REGULER'
+      : undefined;
 
   const instructorKey =
     sessionKey && sessionName
@@ -81,9 +88,11 @@ export function useMuridData({
 
   useEffect(() => {
     if (!sessionKey) return;
-    const [locId, day] = sessionKey.split('|');
+    const [target, day] = sessionKey.split('|');
+    const custom = target.startsWith('AREA:');
+    const targetId = custom ? target.slice(5) : target;
     let active = true;
-    fetchSessions(locId, day)
+    fetchSessions(custom ? '' : targetId, day, custom ? targetId : undefined, custom)
       .then((rows) => {
         if (active) setSessionState({ key: sessionKey, rows });
       })
@@ -97,10 +106,14 @@ export function useMuridData({
 
   useEffect(() => {
     if (!instructorKey) return;
-    const [locId, day, sName] = instructorKey.split('|');
+    const [target, day, sName] = instructorKey.split('|');
+    const custom = target.startsWith('AREA:');
+    const targetId = custom ? target.slice(5) : target;
     let active = true;
     fetchInstructors({
-      locationId: locId,
+      locationId: custom ? '' : targetId,
+      areaId: custom ? targetId : undefined,
+      isCustomLocation: custom,
       dayOfWeek: day,
       sessionName: sName,
       packageType,
