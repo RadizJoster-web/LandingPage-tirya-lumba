@@ -3,6 +3,7 @@ import { PaymentMethod } from '@/types';
 
 export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
   // Step 2
+  const [classType, setClassType] = useState('');
   const [areaId, setAreaId] = useState('');
   const [locationId, setLocationId] = useState('');
   const [isCustomLocation, setIsCustomLocation] = useState(false);
@@ -16,6 +17,19 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
   // Step 3
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Transfer Bank');
   const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
+
+  const onSelectClassType = (type: string) => {
+    setClassType(type);
+    const isPrivat = type.toLowerCase().includes('privat');
+    if (!isPrivat) {
+      setIsCustomLocation(false);
+      setCustomLocationName('');
+    }
+    setLocationId('');
+    setPackageId('');
+    setSessionName('');
+    setInstructorId('');
+  };
 
   const onSelectArea = (id: string) => {
     setAreaId(id);
@@ -76,6 +90,9 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
   };
 
   return {
+    classType,
+    setClassType,
+    onSelectClassType,
     areaId,
     setAreaId,
     onSelectArea,

@@ -35,6 +35,9 @@ export interface MuridStep1Props {
 }
 
 export interface MuridStep2Props {
+  classTypes: string[];
+  classType: string;
+  onSelectClassType: (v: string) => void;
   areas: Area[];
   areaId: string;
   setAreaId: (v: string) => void;

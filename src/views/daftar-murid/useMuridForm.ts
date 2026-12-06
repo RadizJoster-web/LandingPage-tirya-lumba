@@ -4,6 +4,7 @@ import { calculateAge } from '@/lib/utils';
 import { useMuridData } from './useMuridData';
 import { useBiodataState } from './lib/useBiodataState';
 import { useClassSelectionState } from './lib/useClassSelectionState';
+import { getAvailableClassTypes, filterAreaLocations, filterLocationPackages } from './lib/deriveClassOptions';
 import { saveDraft, loadDraft, clearDraft } from '@/lib/draftStorage';
 
 export const MURID_DRAFT_KEY = 'tl_draft_murid';
@@ -34,6 +35,7 @@ export function useMuridForm(
     if (d.phone) bio.setPhone(d.phone);
     if (d.schoolOrOffice) bio.setSchoolOrOffice(d.schoolOrOffice);
     if (d.shirtSize) bio.setShirtSize(d.shirtSize);
+    if (d.classType) sel.setClassType(d.classType);
     if (d.areaId) sel.setAreaId(d.areaId);
     if (d.locationId) sel.setLocationId(d.locationId);
     if (d.isCustomLocation) sel.setIsCustomLocation(Boolean(d.isCustomLocation));
@@ -58,6 +60,7 @@ export function useMuridForm(
         phone: bio.phone,
         schoolOrOffice: bio.schoolOrOffice,
         shirtSize: bio.shirtSize,
+        classType: sel.classType,
         areaId: sel.areaId,
         locationId: sel.locationId,
         isCustomLocation: sel.isCustomLocation,
@@ -91,21 +94,25 @@ export function useMuridForm(
   }, [sel.locationId, sel.areaId, data.locations, sel]);
 
   const currentAge = useMemo(() => calculateAge(bio.birthDate), [bio.birthDate]);
+  const classTypes = useMemo(() => getAvailableClassTypes(data.packages), [data.packages]);
 
   const areaLocations = useMemo(
-    () => data.locations.filter((loc) => !sel.areaId || loc.areaId === sel.areaId),
-    [data.locations, sel.areaId],
+    () => filterAreaLocations(data.locations, data.packages, sel.areaId, sel.classType),
+    [data.locations, data.packages, sel.areaId, sel.classType],
   );
 
-  const locationPackages = useMemo(() => {
-    const isPrivat = (type?: string) => (type ?? '').toLowerCase().includes('privat');
-    if (sel.isCustomLocation) {
-      const areaLocIds = new Set(areaLocations.map((l) => l.id));
-      const areaPrivats = data.packages.filter((p) => areaLocIds.has(p.locationId ?? p.location?.id ?? '') && isPrivat(p.type));
-      return (areaPrivats.length > 0 ? areaPrivats : data.packages.filter((p) => isPrivat(p.type))).slice(0, 1);
+  const locationPackages = useMemo(
+    () => filterLocationPackages(data.packages, areaLocations, sel.locationId, sel.isCustomLocation, sel.classType),
+    [data.packages, areaLocations, sel.locationId, sel.isCustomLocation, sel.classType],
+  );
+
+  // Otomatis pilih paket jika lokasi/apartemen sudah dipilih dan paket cocok tersedia
+  useEffect(() => {
+    if (!sel.locationId && !sel.isCustomLocation) return;
+    if (locationPackages.length > 0 && !locationPackages.some((p) => p.id === sel.packageId)) {
+      sel.setPackageId(locationPackages[0].id);
     }
-    return data.packages.filter((p) => (p.locationId ?? p.location?.id) === sel.locationId);
-  }, [data.packages, sel.locationId, sel.isCustomLocation, areaLocations]);
+  }, [locationPackages, sel.locationId, sel.isCustomLocation, sel.packageId]);
 
   const selectedLocation = useMemo(() => data.locations.find((l) => l.id === sel.locationId), [data.locations, sel.locationId]);
   const selectedPackage = useMemo(() => data.packages.find((p) => p.id === sel.packageId), [data.packages, sel.packageId]);
@@ -130,7 +137,7 @@ export function useMuridForm(
     step, setStep, errorMsg, setErrorMsg, isSubmitting, setIsSubmitting,
     userEmail, ...bio, currentAge, handleNextStep1, ...sel,
     areas: data.areas, locations: data.locations, packages: data.packages,
-    isLoadingData: data.isLoadingData, sessions: data.sessions,
+    classTypes, isLoadingData: data.isLoadingData, sessions: data.sessions,
     sessionLoading: data.sessionLoading, instructors: data.instructors,
     instructorLoading: data.instructorLoading, areaLocations, locationPackages,
     selectedLocation, selectedPackage, selectedInstructor, coursePrice,

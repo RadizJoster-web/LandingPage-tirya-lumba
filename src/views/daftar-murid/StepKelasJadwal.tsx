@@ -7,6 +7,7 @@ import { PoolPackagePicker } from './PoolPackagePicker';
 import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 
 export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
+  classTypes, classType, onSelectClassType,
   areas, areaId, setAreaId, areaLocations, locationId, onSelectLocation,
   isCustomLocation, onToggleCustomLocation, customLocationName, setCustomLocationName,
   locationPackages, packageId, setPackageId, firstMeetDate, setFirstMeetDate,
@@ -19,6 +20,9 @@ export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
   return (
     <form onSubmit={onSubmit} className="space-y-6 animate-fade-in">
       <PoolPackagePicker
+        classTypes={classTypes}
+        classType={classType}
+        onSelectClassType={onSelectClassType}
         areas={areas}
         areaId={areaId}
         setAreaId={setAreaId}

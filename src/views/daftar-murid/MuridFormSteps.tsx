@@ -73,6 +73,9 @@ export const MuridFormSteps: React.FC<MuridFormStepsProps> = ({
       )}
       {form.step === 2 && (
         <StepKelasJadwal
+          classTypes={form.classTypes}
+          classType={form.classType}
+          onSelectClassType={form.onSelectClassType}
           areas={areas}
           areaId={form.areaId}
           setAreaId={form.onSelectArea}
