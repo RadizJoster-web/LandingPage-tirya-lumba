@@ -37,6 +37,11 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'PT Tirya Lumba' }],
   applicationName: 'PT Tirya Lumba',
+  icons: {
+    icon: [{ url: '/favicon.webp', type: 'image/webp' }],
+    shortcut: '/favicon.webp',
+    apple: '/favicon.webp',
+  },
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',

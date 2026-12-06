@@ -7,7 +7,7 @@ export const BrandLogo: React.FC = () => {
     <Link href="/" className="flex items-center gap-2.5 group">
       <div className="relative w-10 h-10 rounded-full overflow-hidden shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0">
         <Image
-          src="/favicon.jpg"
+          src="/favicon.webp"
           alt="Logo Tirya Lumba"
           fill
           sizes="40px"
