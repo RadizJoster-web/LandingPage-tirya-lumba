@@ -1,6 +1,7 @@
 import { LessonPackage, Location } from '@/types';
 
 const TYPE_ORDER = ['reguler', 'privat'];
+const EXCLUDED_TYPES = ['ekskul', 'ekstra', 'prestasi'];
 
 export function getAvailableClassTypes(packages: LessonPackage[]): string[] {
   const seen = new Map<string, string>();
@@ -8,6 +9,7 @@ export function getAvailableClassTypes(packages: LessonPackage[]): string[] {
     const label = (pkg.type ?? '').trim();
     if (!label) continue;
     const key = label.toLowerCase();
+    if (EXCLUDED_TYPES.some((ex) => key.includes(ex))) continue;
     if (!seen.has(key)) seen.set(key, label);
   }
   return Array.from(seen.values()).sort((a, b) => {
