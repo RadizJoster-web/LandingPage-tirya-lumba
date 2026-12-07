@@ -33,7 +33,7 @@ export default function ProfileParent() {
 
   if (user.role === 'ADMIN' || user.role === 'POOL_MANAGER') {
     return (
-      <main className="min-h-[85vh] bg-[#F8FAFC] px-4 py-16 dark:bg-slate-950 flex justify-center items-center">
+      <div className="min-h-[85vh] bg-[#F8FAFC] px-4 py-16 dark:bg-slate-950 flex justify-center items-center">
         <div className="mx-auto max-w-lg rounded-2xl bg-white p-8 text-center border border-gray-200 shadow-xs dark:bg-slate-900 dark:border-slate-800 space-y-4">
           <Avatar name={user.fullName || user.email} src={user.profilePictureUrl} size="lg" className="mx-auto" />
           <h1 className="font-heading text-xl font-bold text-[#1D3557] dark:text-slate-100">Akun Manajemen Sistem</h1>
@@ -41,7 +41,7 @@ export default function ProfileParent() {
             Akun Anda memiliki akses pengelola. Gunakan dashboard untuk mengelola kolam dan jadwal.
           </p>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -60,7 +60,11 @@ export default function ProfileParent() {
   const currentName = user.fullName || registration?.fullName || user.email;
 
   const tagline = isStudent
-    ? 'Peserta kursus renang aktif'
+    ? registration.status === 'APPROVED'
+      ? 'Peserta kursus renang aktif'
+      : registration.status === 'REJECTED'
+        ? 'Pendaftaran ditolak'
+        : 'Menunggu verifikasi pendaftaran'
     : isTeacher
       ? 'Pelatih renang profesional'
       : 'Akun baru';

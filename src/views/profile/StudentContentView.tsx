@@ -35,6 +35,7 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
         <StudentSessionProgress
           activeSessions={activeSessions}
           totalSessions={snapshot.packageSessionCount ?? 4}
+          status={snapshot.status}
         />
 
         {/* Rincian Label-Nilai */}

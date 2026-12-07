@@ -71,6 +71,7 @@ export interface MuridStep3Props {
   instructorName: string;
   firstMeetDate: string;
   sessionName: string;
+  sessionTimeLabel?: string;
   flexibleSchedules?: FlexibleScheduleSlot[];
   packagePrice: number;
   registrationFee: number;

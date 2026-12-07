@@ -109,6 +109,10 @@ export const MuridFormSteps: React.FC<MuridFormStepsProps> = ({
           instructorName={form.selectedInstructor?.fullName ?? '-'}
           firstMeetDate={form.firstMeetDate}
           sessionName={form.sessionName}
+          sessionTimeLabel={(() => {
+            const matched = sessions.find((s) => s.sessionName === form.sessionName);
+            return matched ? `${matched.startTime}–${matched.endTime} WIB` : undefined;
+          })()}
           flexibleSchedules={form.isAtlitPackage ? form.flexibleSchedules : undefined}
           packagePrice={form.coursePrice}
           registrationFee={form.registrationFee}

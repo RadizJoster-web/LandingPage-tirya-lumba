@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { request, toErrorMessage } from '@/lib/http';
 import { formatDateId } from '@/lib/utils';
 import { Badge } from '@/components/ui/Badge';
-import { CheckCircle2, History } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 
 interface AttendanceRecord {
   id: string;
@@ -70,23 +70,30 @@ export const StudentAttendanceHistoryCard: React.FC<StudentAttendanceHistoryCard
         </div>
       ) : (
         <div className="divide-y divide-gray-100 dark:divide-slate-800">
-          {attendances.map((att, idx) => (
-            <div key={att.id} className="py-2.5 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2.5">
-                <span className="font-mono font-bold text-slate-400 text-[11px]">
-                  #{idx + 1}
-                </span>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                <span className="font-semibold text-[#1D3557] dark:text-slate-200">
-                  {formatDateId(att.date)}
-                </span>
-                <span className="text-slate-400 hidden sm:inline">• {att.locationName}</span>
+          {attendances.map((att, idx) => {
+            const isHadir = (att.status || 'Hadir') === 'Hadir';
+            return (
+              <div key={att.id} className="py-2.5 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono font-bold text-slate-400 text-[11px]">
+                    #{idx + 1}
+                  </span>
+                  {isHadir ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  ) : (
+                    <XCircle className="w-3.5 h-3.5 text-rose-500" />
+                  )}
+                  <span className="font-semibold text-[#1D3557] dark:text-slate-200">
+                    {formatDateId(att.date)}
+                  </span>
+                  <span className="text-slate-400 hidden sm:inline">• {att.locationName}</span>
+                </div>
+                <Badge variant={isHadir ? 'success' : 'coral'} size="sm">
+                  {att.status || 'Hadir'}
+                </Badge>
               </div>
-              <Badge variant="success" size="sm">
-                {att.status || 'Hadir'}
-              </Badge>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>

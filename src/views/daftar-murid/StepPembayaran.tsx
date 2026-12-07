@@ -14,6 +14,7 @@ export const StepPembayaran: React.FC<MuridStep3Props> = ({
   instructorName,
   firstMeetDate,
   sessionName,
+  sessionTimeLabel,
   flexibleSchedules,
   packagePrice,
   registrationFee,
@@ -41,6 +42,7 @@ export const StepPembayaran: React.FC<MuridStep3Props> = ({
         instructorName={instructorName}
         firstMeetDate={firstMeetDate}
         sessionName={sessionName}
+        sessionTimeLabel={sessionTimeLabel}
         flexibleSchedules={flexibleSchedules}
         packagePrice={packagePrice}
         registrationFee={registrationFee}

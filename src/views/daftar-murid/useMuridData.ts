@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Area,
-  AvailableInstructor,
-  LessonPackage,
-  Location,
-  SessionSlot,
-} from '@/types';
+import { Area, AvailableInstructor, LessonPackage, Location, SessionSlot } from '@/types';
 import { dayNameFromDate } from '@/lib/utils';
 import { toErrorMessage } from '@/lib/http';
 import { fetchMaster, fetchSessions, fetchInstructors } from './lib/api';
@@ -83,37 +77,58 @@ export function useMuridData({
     if (!sessionKey) return;
     const [locId, day] = sessionKey.split('|');
     let active = true;
-    fetchSessions(locId, day)
-      .then((rows) => {
+    const run = async () => {
+      try {
+        const rows = await fetchSessions(locId, day);
         if (active) setSessionState({ key: sessionKey, rows });
-      })
-      .catch((err) => {
-        if (active) onErrorRef.current?.(toErrorMessage(err));
-      });
-    return () => {
-      active = false;
+      } catch (err) {
+        await new Promise((r) => setTimeout(r, 500));
+        if (!active) return;
+        try {
+          const retryRows = await fetchSessions(locId, day);
+          if (active) setSessionState({ key: sessionKey, rows: retryRows });
+        } catch {
+          if (active) {
+            setSessionState({ key: sessionKey, rows: [] });
+            onErrorRef.current?.(toErrorMessage(err));
+          }
+        }
+      }
     };
+    void run();
+    return () => { active = false; };
   }, [sessionKey]);
 
   useEffect(() => {
     if (!instructorKey) return;
     const [locId, day, sName] = instructorKey.split('|');
     let active = true;
-    fetchInstructors({
-      locationId: locId,
-      dayOfWeek: day,
-      sessionName: sName,
-      packageType,
-    })
-      .then((rows) => {
-        if (active) setInstructorState({ key: instructorKey, rows });
-      })
-      .catch((err) => {
-        if (active) onErrorRef.current?.(toErrorMessage(err));
-      });
-    return () => {
-      active = false;
+    const run = async () => {
+      try {
+        const rows = await fetchInstructors({ locationId: locId, dayOfWeek: day, sessionName: sName, packageType });
+        if (active) {
+          onErrorRef.current?.('');
+          setInstructorState({ key: instructorKey, rows });
+        }
+      } catch (err) {
+        await new Promise((r) => setTimeout(r, 600));
+        if (!active) return;
+        try {
+          const retryRows = await fetchInstructors({ locationId: locId, dayOfWeek: day, sessionName: sName, packageType });
+          if (active) {
+            onErrorRef.current?.('');
+            setInstructorState({ key: instructorKey, rows: retryRows });
+          }
+        } catch {
+          if (active) {
+            setInstructorState({ key: instructorKey, rows: [] });
+            onErrorRef.current?.(toErrorMessage(err));
+          }
+        }
+      }
     };
+    void run();
+    return () => { active = false; };
   }, [instructorKey, packageType]);
 
   return {

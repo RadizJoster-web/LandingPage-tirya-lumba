@@ -1,6 +1,6 @@
 import React from 'react';
 import { FlexibleScheduleSlot } from '@/types';
-import { formatDateId, formatRupiah, formatSessionWithTime } from '@/lib/utils';
+import { formatDateId, formatRupiah } from '@/lib/utils';
 import { Badge } from '@/components/ui/Badge';
 import { Receipt } from 'lucide-react';
 
@@ -11,6 +11,7 @@ interface CourseReceiptProps {
   instructorName: string;
   firstMeetDate: string;
   sessionName: string;
+  sessionTimeLabel?: string;
   flexibleSchedules?: FlexibleScheduleSlot[];
   packagePrice: number;
   registrationFee: number;
@@ -19,7 +20,7 @@ interface CourseReceiptProps {
 
 export const CourseReceipt: React.FC<CourseReceiptProps> = ({
   name, locationName, packageType, instructorName,
-  firstMeetDate, sessionName, flexibleSchedules,
+  firstMeetDate, sessionName, sessionTimeLabel, flexibleSchedules,
   packagePrice, registrationFee, isRenewal,
 }) => {
   const totalPayment = (packagePrice || 0) + (registrationFee || 0);
@@ -65,7 +66,7 @@ export const CourseReceipt: React.FC<CourseReceiptProps> = ({
                 <div key={`${s.date}-${s.sessionName}-${i}`} className="flex justify-between gap-2">
                   <span className="text-slate-500">Pertemuan {i + 1}</span>
                   <span className="font-semibold text-[#1D3557] dark:text-slate-200">
-                    {formatDateId(s.date)} • {formatSessionWithTime(s.sessionName)}
+                    {formatDateId(s.date)} • {s.sessionName}
                   </span>
                 </div>
               ))}
@@ -76,7 +77,7 @@ export const CourseReceipt: React.FC<CourseReceiptProps> = ({
             <span className="text-slate-500">Pertemuan Pertama</span>
             <span className="font-semibold text-[#1D3557] text-right dark:text-slate-200">
               {firstMeetDate ? formatDateId(firstMeetDate) : '–'}
-              {sessionName ? ` • ${formatSessionWithTime(sessionName)}` : ''}
+              {sessionName ? ` • ${sessionName}${sessionTimeLabel ? ` (${sessionTimeLabel})` : ''}` : ''}
             </span>
           </div>
         )}
