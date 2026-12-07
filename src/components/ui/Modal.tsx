@@ -12,6 +12,7 @@ export interface ModalProps {
   children: React.ReactNode;
   className?: string;
   closeOnBackdrop?: boolean;
+  hideCloseButton?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -22,6 +23,7 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   className,
   closeOnBackdrop = false,
+  hideCloseButton = false,
 }) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -43,24 +45,26 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm overscroll-contain animate-fade-in"
       onClick={closeOnBackdrop ? onClose : undefined}
     >
       <div
         className={cn(
-          'relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 sm:p-7 animate-scale-up dark:bg-slate-900 dark:border-slate-800',
+          'relative w-full max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-100 p-5 sm:p-7 animate-scale-up dark:bg-slate-900 dark:border-slate-800',
           className
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:hover:text-slate-200"
-          aria-label="Tutup modal"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        {!hideCloseButton && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute top-4 right-4 min-h-10 min-w-10 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
+            aria-label="Tutup modal"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
 
         {(title || description) && (
           <div className="mb-5 pr-8">
