@@ -40,13 +40,20 @@ async function fetchProgramCatalog(): Promise<{
 
     return {
       id: pkg.id,
+      locationId: pkgLocId ?? joined?.id,
       type: pkg.type,
+      ageCategory: pkg.ageCategory ?? 'ALL',
       price: pkg.price,
+      registrationFee: pkg.registrationFee ?? 100000,
+      sessionCount: pkg.sessionCount ?? 4,
+      description: pkg.description ?? null,
       poolName: pkg.location?.name ?? joined?.name ?? 'Kolam mitra',
       areaName: pkg.location?.area?.name ?? (areaId ? areaNameById.get(areaId) ?? null : null),
       mapUrl: pkg.location?.mapUrl ?? joined?.mapUrl ?? null,
       category: pkg.location?.category ?? joined?.category ?? null,
       imageUrl: pkg.location?.imageUrl ?? joined?.imageUrl ?? null,
+      ticketInfo: joined?.ticketInfo ?? null,
+      isCoachRegistrationOpen: joined?.isCoachRegistrationOpen ?? true,
     };
   });
 

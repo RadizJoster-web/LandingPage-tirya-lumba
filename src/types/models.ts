@@ -99,13 +99,20 @@ export interface AvailableInstructor {
 
 export interface ProgramCatalogItem {
   id: string;
+  locationId?: string;
   type?: string;
+  ageCategory?: 'ALL' | 'ANAK' | 'DEWASA';
   price: number;
+  registrationFee?: number;
+  sessionCount?: number;
+  description?: string | null;
   poolName: string;
   areaName: string | null;
   mapUrl: string | null;
   category: string | null;
   imageUrl?: string | null;
+  ticketInfo?: string | null;
+  isCoachRegistrationOpen?: boolean;
 }
 
 export type Gender = 'Laki-Laki' | 'Perempuan';
