@@ -45,7 +45,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
                 {isCompleted ? <Check className="w-4 h-4 stroke-[3]" /> : stepNum}
               </div>
               <span
-                className={`text-[11px] font-semibold tracking-tight mt-2 text-center whitespace-nowrap transition-colors ${
+                className={`text-[10px] sm:text-[11px] font-semibold tracking-tight mt-2 text-center leading-tight transition-colors ${
                   isCurrent
                     ? 'text-[#0077B6] font-bold dark:text-sky-400'
                     : isCompleted

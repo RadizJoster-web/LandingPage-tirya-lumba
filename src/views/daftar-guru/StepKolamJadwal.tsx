@@ -35,7 +35,7 @@ export const StepKolamJadwal: React.FC<GuruStep3Props> = ({
   );
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 animate-fade-in">
+    <form onSubmit={onSubmit} className="space-y-6 w-full min-w-0 max-w-full animate-fade-in">
       <PoolSelectionList
         poolsByArea={poolsByArea}
         selectedLocationIds={selectedLocationIds}
@@ -43,7 +43,7 @@ export const StepKolamJadwal: React.FC<GuruStep3Props> = ({
         hasAreas={areas.length > 0}
       />
 
-      <div className="space-y-3">
+      <div className="space-y-3 w-full min-w-0 max-w-full">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 min-w-0">
             Matriks Jadwal Sesi Mengajar *

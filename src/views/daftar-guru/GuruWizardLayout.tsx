@@ -14,9 +14,9 @@ export const GuruWizardLayout: React.FC<GuruWizardLayoutProps> = ({
   children,
 }) => {
   return (
-    <div className="min-h-[85vh] py-12 lg:py-16 px-4 sm:px-6 lg:px-8 bg-[#F8F9FA] dark:bg-slate-950">
-      <div className="max-w-3xl mx-auto">
-        <Card variant="form" className="p-6 sm:p-9">
+    <div className="min-h-[85vh] py-10 lg:py-16 px-3 sm:px-6 lg:px-8 bg-[#F8F9FA] dark:bg-slate-950 overflow-x-clip">
+      <div className="max-w-3xl mx-auto w-full min-w-0">
+        <Card variant="form" className="p-4 sm:p-9 w-full min-w-0 max-w-full">
           <div className="text-center mb-6">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-1">
               Karier Pelatih Tirya Lumba

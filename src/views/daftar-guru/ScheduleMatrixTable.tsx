@@ -42,11 +42,11 @@ export const ScheduleMatrixTable: React.FC<ScheduleMatrixTableProps> = ({
   lockedSlots = [],
 }) => {
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 w-full min-w-0 max-w-full">
       {selectedPools.map((pool) => {
         const rows = buildRows(sessionMap[pool.id] ?? []);
         return (
-          <div key={pool.id} className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs dark:bg-slate-900 dark:border-slate-800">
+          <div key={pool.id} className="w-full min-w-0 max-w-full bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs dark:bg-slate-900 dark:border-slate-800">
             <div className="px-4 py-3 bg-[#E0FBFC]/50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 dark:bg-slate-800/80 dark:border-slate-700">
               <p className="text-xs font-bold uppercase tracking-wider text-[#0077B6] dark:text-sky-300 leading-snug">
                 {pool.name}
@@ -61,7 +61,7 @@ export const ScheduleMatrixTable: React.FC<ScheduleMatrixTableProps> = ({
                 Belum ada sesi terdaftar untuk kolam ini.
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="w-full max-w-full overflow-x-auto overscroll-x-contain">
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-100 dark:bg-slate-800 dark:border-slate-800">
