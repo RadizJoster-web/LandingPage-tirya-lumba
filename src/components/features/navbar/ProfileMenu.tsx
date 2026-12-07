@@ -44,17 +44,13 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <Badge variant="azure" size="sm">
-          {ROLE_LABEL[user.role] ?? user.role}
-        </Badge>
-        <Badge
-          variant={registration ? 'success' : 'neutral'}
-          size="sm"
-        >
-          {registration ? 'Terdaftar' : 'Belum Terdaftar'}
-        </Badge>
-      </div>
+      {ROLE_LABEL[user.role] && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <Badge variant="azure" size="sm">
+            {ROLE_LABEL[user.role]}
+          </Badge>
+        </div>
+      )}
 
       <div className="mt-4 space-y-1 border-t border-slate-100 pt-3 dark:border-slate-800">
         <Link

@@ -40,9 +40,11 @@ export const ProfileIdentitySidebar: React.FC<ProfileIdentitySidebarProps> = ({
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             {badges}
           </div>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 pt-1">
-            {tagline}
-          </p>
+          {tagline && (
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 pt-1">
+              {tagline}
+            </p>
+          )}
           <p className="text-xs text-slate-400 truncate font-mono">
             {email}
           </p>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { InstructorRegistrationSnapshot } from '@/types';
+import { BlurredDashboard } from './BlurredDashboard';
 import { StatusPendingSection } from './StatusPendingSection';
 import { TeacherMetricsRow } from './TeacherMetricsRow';
 import { TeacherScheduleCard } from './TeacherScheduleCard';
@@ -16,6 +17,7 @@ export const TeacherContentView: React.FC<TeacherContentViewProps> = ({
   email,
 }) => {
   const isPending = snapshot.status === 'PENDING';
+  const isRejected = snapshot.status === 'REJECTED';
   const scheduleCount = snapshot.schedules?.length || snapshot.scheduleLabels?.length || 0;
   const activeStudents = snapshot.schedules?.reduce(
     (acc, cur) => acc + (cur.totalStudents ?? 0),
@@ -26,25 +28,21 @@ export const TeacherContentView: React.FC<TeacherContentViewProps> = ({
     <div className="space-y-5 flex-1">
       {isPending ? (
         <StatusPendingSection isStudent={false} />
+      ) : isRejected ? (
+        <BlurredDashboard message="Dasbor mengajar aktif setelah pendaftaran ulang disetujui oleh admin" />
       ) : (
         <>
-          {/* 4 Kartu Angka */}
           <TeacherMetricsRow
             scheduleCount={scheduleCount}
             activeStudents={activeStudents}
             experience={snapshot.experience}
             accreditation={snapshot.license}
           />
-
-          {/* Jadwal Mengajar */}
           <TeacherScheduleCard snapshot={snapshot} />
         </>
       )}
 
-      {/* Kualifikasi */}
       <TeacherQualificationCard snapshot={snapshot} />
-
-      {/* Data Kontak */}
       <TeacherContactCard snapshot={snapshot} email={email} />
     </div>
   );

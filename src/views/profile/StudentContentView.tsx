@@ -1,6 +1,7 @@
 import React from 'react';
 import { StudentRegistrationSnapshot } from '@/types';
 import { formatDateId, formatRupiah, getSessionTime } from '@/lib/utils';
+import { BlurredDashboard } from './BlurredDashboard';
 import { StudentSessionProgress } from './StudentSessionProgress';
 import { StudentCoachPanel } from './StudentCoachPanel';
 import { StudentAttendanceHistoryCard } from './StudentAttendanceHistoryCard';
@@ -25,8 +26,12 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
 
   return (
     <div className="space-y-5 flex-1">
-      {/* Kartu 1: Program Kursus */}
-      <section className="rounded-2xl border border-gray-200/90 bg-white p-6 sm:p-7 shadow-xs dark:bg-slate-900 dark:border-slate-800 space-y-5">
+      {snapshot.status === 'REJECTED' ? (
+        <BlurredDashboard message="Dasbor latihan aktif setelah pendaftaran ulang disetujui oleh admin" />
+      ) : (
+        <>
+          {/* Kartu 1: Program Kursus */}
+          <section className="rounded-2xl border border-gray-200/90 bg-white p-6 sm:p-7 shadow-xs dark:bg-slate-900 dark:border-slate-800 space-y-5">
         <h2 className="font-heading text-lg font-bold text-[#1D3557] dark:text-slate-100">
           Program Kursus
         </h2>
@@ -103,6 +108,8 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
 
       {/* Kartu 2: Riwayat Latihan */}
       <StudentAttendanceHistoryCard isApproved={isApproved} />
+        </>
+      )}
 
       {/* Kartu 3: Data Diri */}
       <StudentPersonalDataCard snapshot={snapshot} email={email} />

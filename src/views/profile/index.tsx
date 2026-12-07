@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
-import { Check } from 'lucide-react';
 import { ProfileLayout } from './ProfileLayout';
 import { ProfileIdentitySidebar } from './ProfileIdentitySidebar';
 import { GuestContentView } from './GuestContentView';
@@ -65,30 +64,26 @@ export default function ProfileParent() {
     ? registration.status === 'APPROVED'
       ? 'Peserta kursus renang aktif'
       : registration.status === 'REJECTED'
-        ? 'Pendaftaran ditolak'
+        ? ''
         : 'Menunggu verifikasi pendaftaran'
     : isTeacher
       ? teacherStatus === 'PENDING'
         ? 'Menunggu verifikasi pendaftaran pelatih'
         : teacherStatus === 'REJECTED'
-          ? 'Pendaftaran pelatih ditolak'
+          ? ''
           : 'Pelatih renang profesional'
       : 'Akun baru';
 
   const badges = isStudent ? (
-    <>
-      <Badge variant="azure" size="sm" className="text-[10px] gap-1"><Check className="w-3 h-3" /> Akun terverifikasi</Badge>
-      <Badge variant={registration.status === 'APPROVED' ? 'success' : 'coral'} size="sm" className="text-[10px]">
-        {registration.status === 'APPROVED' ? 'Aktif' : registration.status === 'REJECTED' ? 'Ditolak' : 'Menunggu Verifikasi'}
-      </Badge>
-    </>
+    <Badge variant={registration.status === 'APPROVED' ? 'success' : 'coral'} size="sm" className="text-[10px]">
+      {registration.status === 'APPROVED' ? 'Aktif' : registration.status === 'REJECTED' ? 'Ditolak' : 'Menunggu Verifikasi'}
+    </Badge>
   ) : isTeacher ? (
     <>
-      <Badge variant="azure" size="sm" className="text-[10px] gap-1"><Check className="w-3 h-3" /> Akun terverifikasi</Badge>
       <Badge variant={teacherStatus === 'APPROVED' ? 'success' : 'coral'} size="sm" className="text-[10px]">
         {teacherStatus === 'APPROVED' ? 'Aktif' : teacherStatus === 'REJECTED' ? 'Ditolak' : 'Menunggu Verifikasi'}
       </Badge>
-      {registration?.kind === 'instructor' && registration.license ? (
+      {teacherStatus === 'APPROVED' && registration?.kind === 'instructor' && registration.license ? (
         <Badge variant="azure" size="sm" className="text-[10px]">{registration.license}</Badge>
       ) : null}
     </>
