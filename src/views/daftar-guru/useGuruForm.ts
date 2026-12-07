@@ -1,39 +1,58 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Gender, InstructorScheduleInput, Location } from '@/types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AuthUser, Gender, InstructorRegistrationSnapshot, InstructorScheduleInput, Location } from '@/types';
 import { calculateAge } from '@/lib/utils';
 import { saveDraft, loadDraft, clearDraft } from '@/lib/draftStorage';
 
 const DRAFT_KEY = 'tl_draft_guru';
+const toDateInput = (val?: string | null) => (val ? String(val).slice(0, 10) : '');
 
-export function useGuruForm(locations: Location[], userEmail: string) {
+export function useGuruForm(
+  locations: Location[],
+  userEmail: string,
+  initialSnapshot?: InstructorRegistrationSnapshot | null,
+  currentUser?: AuthUser | null,
+) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Step 1
-  const [name, setName] = useState('');
-  const [birthDate, setBirthDate] = useState('');
-  const [gender, setGender] = useState<Gender>('Laki-Laki');
-  const [phone, setPhone] = useState('');
-  const [domicile, setDomicile] = useState('');
+  const [name, setName] = useState(initialSnapshot?.fullName || currentUser?.fullName || '');
+  const [birthDate, setBirthDate] = useState(toDateInput(initialSnapshot?.birthDate));
+  const [gender, setGender] = useState<Gender>((initialSnapshot?.gender as Gender) || 'Laki-Laki');
+  const [phone, setPhone] = useState(initialSnapshot?.phone || currentUser?.phone || '');
+  const [domicile, setDomicile] = useState(initialSnapshot?.address || '');
   const currentAge = useMemo(() => calculateAge(birthDate), [birthDate]);
 
   // Step 2
-  const [license, setLicense] = useState('');
-  const [experience, setExperience] = useState('');
-  const [shortBio, setShortBio] = useState('');
+  const [license, setLicense] = useState(initialSnapshot?.license || '');
+  const [experience, setExperience] = useState(initialSnapshot?.experience || '');
+  const [shortBio, setShortBio] = useState(initialSnapshot?.shortBio || '');
   const [cvFile, setCvFile] = useState<File | null>(null);
-  const [cvUrl, setCvUrl] = useState('');
+  const [cvUrl, setCvUrl] = useState(initialSnapshot?.cvUrl || '');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [profilePictureUrl, setProfilePictureUrl] = useState('');
+  const [profilePictureUrl, setProfilePictureUrl] = useState(
+    initialSnapshot?.profilePictureUrl || currentUser?.profilePictureUrl || '',
+  );
 
   // Step 3
-  const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>([]);
-  const [selectedSlots, setSelectedSlots] = useState<string[]>([]);
+  const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>(() =>
+    initialSnapshot?.schedules?.length
+      ? Array.from(new Set(initialSnapshot.schedules.map((s) => s.locationId).filter(Boolean)))
+      : [],
+  );
+  const [selectedSlots, setSelectedSlots] = useState<string[]>(() =>
+    initialSnapshot?.schedules?.length
+      ? initialSnapshot.schedules.map((s) => `${s.locationId}|${s.dayOfWeek}|${s.sessionName}`)
+      : [],
+  );
+
+  const draftAppliedRef = useRef(false);
 
   // Pulihkan draf milik user saat halaman dimuat / direfresh
   useEffect(() => {
-    if (!userEmail) return;
+    if (!userEmail || draftAppliedRef.current) return;
+    draftAppliedRef.current = true;
     const d = loadDraft<any>(DRAFT_KEY, userEmail);
     if (!d) return;
     if (d.step) setStep(d.step);
@@ -139,6 +158,7 @@ export function useGuruForm(locations: Location[], userEmail: string) {
     photoFile, setPhotoFile, profilePictureUrl, setProfilePictureUrl,
     selectedLocationIds, selectedSlots, schedules, scheduleLabels,
     handleToggleLocation, handleToggleSlot, handleNextStep1, handleNextStep2,
+    persistDraft: persistCurrentDraft,
     clearDraft: () => clearDraft(DRAFT_KEY, userEmail),
   };
 }

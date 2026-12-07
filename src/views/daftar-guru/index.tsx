@@ -25,13 +25,14 @@ import {
 
 export default function DaftarGuruParent() {
   const router = useRouter();
-  const { user, registration, isLoading: authLoading, isRegistrationLoading, persistRegistration } = useAuth();
+  const { user, registration, isLoading: authLoading, isRegistrationLoading, persistRegistration, refreshRegistration } = useAuth();
   const allowed = canAccessRegistration(user, registration);
+  const teacherSnapshot = registration?.kind === 'instructor' ? registration : null;
   const [areas, setAreas] = useState<Area[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
   const [sessionMap, setSessionMap] = useState<Record<string, SessionSlot[]>>({});
   const [isClosed, setIsClosed] = useState(false);
-  const form = useGuruForm(locations, user?.email ?? '');
+  const form = useGuruForm(locations, user?.email ?? '', teacherSnapshot, user);
 
   const { isCvUploading, isPhotoUploading, handleCvChange, handlePhotoChange } =
     useGuruUpload({
@@ -113,7 +114,8 @@ export default function DaftarGuruParent() {
           scheduleLabels: form.scheduleLabels,
         }),
       );
-      form.clearDraft();
+      await refreshRegistration();
+      form.persistDraft(1);
       router.push('/profile?sukses=1');
     } catch (err) {
       form.setErrorMsg(toErrorMessage(err));

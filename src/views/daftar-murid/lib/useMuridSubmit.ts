@@ -128,7 +128,7 @@ export function useMuridSubmit({
       persistRegistration(createStudentSnapshot(form, payload, res, reported));
       await refreshRegistration();
 
-      form.clearDraft();
+      form.persistDraft(1, { photoUrl, paymentProofUrl: '' });
       router.push('/profile');
     } catch (err) {
       form.setErrorMsg(`Gagal memproses pendaftaran murid: ${toErrorMessage(err)}`);
