@@ -4,7 +4,6 @@ import { calculateAge } from '@/lib/utils';
 import { useMuridData } from './useMuridData';
 import { useBiodataState } from './lib/useBiodataState';
 import { useClassSelectionState } from './lib/useClassSelectionState';
-import { getAvailableClassTypes, filterAreaLocations, filterLocationPackages } from './lib/deriveClassOptions';
 import { saveDraft, loadDraft, clearDraft } from '@/lib/draftStorage';
 
 export const MURID_DRAFT_KEY = 'tl_draft_murid';
@@ -35,11 +34,8 @@ export function useMuridForm(
     if (d.phone) bio.setPhone(d.phone);
     if (d.schoolOrOffice) bio.setSchoolOrOffice(d.schoolOrOffice);
     if (d.shirtSize) bio.setShirtSize(d.shirtSize);
-    if (d.classType) sel.setClassType(d.classType);
     if (d.areaId) sel.setAreaId(d.areaId);
     if (d.locationId) sel.setLocationId(d.locationId);
-    if (d.isCustomLocation) sel.setIsCustomLocation(Boolean(d.isCustomLocation));
-    if (d.customLocationName) sel.setCustomLocationName(d.customLocationName);
     if (d.packageId) sel.setPackageId(d.packageId);
     if (d.firstMeetDate) sel.setFirstMeetDate(d.firstMeetDate);
     if (d.sessionName) sel.setSessionName(d.sessionName);
@@ -60,11 +56,8 @@ export function useMuridForm(
         phone: bio.phone,
         schoolOrOffice: bio.schoolOrOffice,
         shirtSize: bio.shirtSize,
-        classType: sel.classType,
         areaId: sel.areaId,
         locationId: sel.locationId,
-        isCustomLocation: sel.isCustomLocation,
-        customLocationName: sel.customLocationName,
         packageId: sel.packageId,
         firstMeetDate: sel.firstMeetDate,
         sessionName: sel.sessionName,
@@ -78,8 +71,6 @@ export function useMuridForm(
 
   const data = useMuridData({
     locationId: sel.locationId,
-    areaId: sel.areaId,
-    isCustomLocation: sel.isCustomLocation,
     firstMeetDate: sel.firstMeetDate,
     sessionName: sel.sessionName,
     packageId: sel.packageId,
@@ -94,29 +85,31 @@ export function useMuridForm(
   }, [sel.locationId, sel.areaId, data.locations, sel]);
 
   const currentAge = useMemo(() => calculateAge(bio.birthDate), [bio.birthDate]);
-  const classTypes = useMemo(() => getAvailableClassTypes(data.packages), [data.packages]);
 
   const areaLocations = useMemo(
-    () => filterAreaLocations(data.locations, data.packages, sel.areaId, sel.classType),
-    [data.locations, data.packages, sel.areaId, sel.classType],
+    () => data.locations.filter((loc) => !sel.areaId || loc.areaId === sel.areaId),
+    [data.locations, sel.areaId],
   );
 
   const locationPackages = useMemo(
-    () => filterLocationPackages(data.packages, areaLocations, sel.locationId, sel.isCustomLocation, sel.classType),
-    [data.packages, areaLocations, sel.locationId, sel.isCustomLocation, sel.classType],
+    () => data.packages.filter((pkg) => (pkg.locationId ?? pkg.location?.id) === sel.locationId),
+    [data.packages, sel.locationId],
   );
 
-  // Otomatis pilih paket jika lokasi/apartemen sudah dipilih dan paket cocok tersedia
-  useEffect(() => {
-    if (!sel.locationId && !sel.isCustomLocation) return;
-    if (locationPackages.length > 0 && !locationPackages.some((p) => p.id === sel.packageId)) {
-      sel.setPackageId(locationPackages[0].id);
-    }
-  }, [locationPackages, sel.locationId, sel.isCustomLocation, sel.packageId]);
+  const selectedLocation = useMemo(
+    () => data.locations.find((l) => l.id === sel.locationId),
+    [data.locations, sel.locationId],
+  );
 
-  const selectedLocation = useMemo(() => data.locations.find((l) => l.id === sel.locationId), [data.locations, sel.locationId]);
-  const selectedPackage = useMemo(() => data.packages.find((p) => p.id === sel.packageId), [data.packages, sel.packageId]);
-  const selectedInstructor = useMemo(() => data.instructors.find((i) => i.instructorId === sel.instructorId), [data.instructors, sel.instructorId]);
+  const selectedPackage = useMemo(
+    () => data.packages.find((p) => p.id === sel.packageId),
+    [data.packages, sel.packageId],
+  );
+
+  const selectedInstructor = useMemo(
+    () => data.instructors.find((i) => i.instructorId === sel.instructorId),
+    [data.instructors, sel.instructorId],
+  );
 
   const coursePrice = selectedPackage?.price ?? selectedLocation?.regularPrice ?? 0;
   const adminFee = coursePrice > 0 ? 5000 : 0;
@@ -137,7 +130,7 @@ export function useMuridForm(
     step, setStep, errorMsg, setErrorMsg, isSubmitting, setIsSubmitting,
     userEmail, ...bio, currentAge, handleNextStep1, ...sel,
     areas: data.areas, locations: data.locations, packages: data.packages,
-    classTypes, isLoadingData: data.isLoadingData, sessions: data.sessions,
+    isLoadingData: data.isLoadingData, sessions: data.sessions,
     sessionLoading: data.sessionLoading, instructors: data.instructors,
     instructorLoading: data.instructorLoading, areaLocations, locationPackages,
     selectedLocation, selectedPackage, selectedInstructor, coursePrice,

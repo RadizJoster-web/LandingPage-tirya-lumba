@@ -14,8 +14,6 @@ export { fetchMaster, fetchSessions, fetchInstructors };
 
 interface UseMuridDataParams {
   locationId: string;
-  areaId?: string;
-  isCustomLocation?: boolean;
   firstMeetDate: string;
   sessionName: string;
   packageId?: string;
@@ -24,8 +22,6 @@ interface UseMuridDataParams {
 
 export function useMuridData({
   locationId,
-  areaId,
-  isCustomLocation,
   firstMeetDate,
   sessionName,
   packageId,
@@ -71,15 +67,12 @@ export function useMuridData({
   }, []);
 
   const dayOfWeek = dayNameFromDate(firstMeetDate);
-  const locOrArea = isCustomLocation ? (areaId ? `AREA:${areaId}` : '') : locationId;
-  const sessionKey = locOrArea && dayOfWeek ? `${locOrArea}|${dayOfWeek}` : '';
+  const sessionKey =
+    locationId && dayOfWeek ? `${locationId}|${dayOfWeek}` : '';
 
   const selectedPkg = packages.find((p) => p.id === packageId);
-  const packageType = isCustomLocation || selectedPkg?.type === 'Privat'
-    ? 'PRIVAT'
-    : selectedPkg
-      ? 'REGULER'
-      : undefined;
+  const packageType =
+    selectedPkg?.type === 'Privat' ? 'PRIVAT' : selectedPkg ? 'REGULER' : undefined;
 
   const instructorKey =
     sessionKey && sessionName
@@ -88,11 +81,9 @@ export function useMuridData({
 
   useEffect(() => {
     if (!sessionKey) return;
-    const [target, day] = sessionKey.split('|');
-    const custom = target.startsWith('AREA:');
-    const targetId = custom ? target.slice(5) : target;
+    const [locId, day] = sessionKey.split('|');
     let active = true;
-    fetchSessions(custom ? '' : targetId, day, custom ? targetId : undefined, custom)
+    fetchSessions(locId, day)
       .then((rows) => {
         if (active) setSessionState({ key: sessionKey, rows });
       })
@@ -106,14 +97,10 @@ export function useMuridData({
 
   useEffect(() => {
     if (!instructorKey) return;
-    const [target, day, sName] = instructorKey.split('|');
-    const custom = target.startsWith('AREA:');
-    const targetId = custom ? target.slice(5) : target;
+    const [locId, day, sName] = instructorKey.split('|');
     let active = true;
     fetchInstructors({
-      locationId: custom ? '' : targetId,
-      areaId: custom ? targetId : undefined,
-      isCustomLocation: custom,
+      locationId: locId,
       dayOfWeek: day,
       sessionName: sName,
       packageType,

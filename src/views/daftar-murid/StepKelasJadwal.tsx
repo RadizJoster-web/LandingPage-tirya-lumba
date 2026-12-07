@@ -9,32 +9,40 @@ import { getLocalTodayStr } from './lib/sessionTimeHelper';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
-  classTypes, classType, onSelectClassType,
-  areas, areaId, setAreaId, areaLocations, locationId, onSelectLocation,
-  isCustomLocation, onToggleCustomLocation, customLocationName, setCustomLocationName,
-  locationPackages, packageId, setPackageId, firstMeetDate, setFirstMeetDate,
-  sessions, sessionLoading, sessionName, setSessionName,
-  instructors, instructorLoading, instructorId, setInstructorId,
-  isLoadingData, onSubmit, onBack,
+  areas,
+  areaId,
+  setAreaId,
+  areaLocations,
+  locationId,
+  onSelectLocation,
+  locationPackages,
+  packageId,
+  setPackageId,
+  firstMeetDate,
+  setFirstMeetDate,
+  sessions,
+  sessionLoading,
+  sessionName,
+  setSessionName,
+  instructors,
+  instructorLoading,
+  instructorId,
+  setInstructorId,
+  isLoadingData,
+  onSubmit,
+  onBack,
 }) => {
   const todayStr = getLocalTodayStr();
 
   return (
     <form onSubmit={onSubmit} className="space-y-6 animate-fade-in">
       <PoolPackagePicker
-        classTypes={classTypes}
-        classType={classType}
-        onSelectClassType={onSelectClassType}
         areas={areas}
         areaId={areaId}
         setAreaId={setAreaId}
         areaLocations={areaLocations}
         locationId={locationId}
         onSelectLocation={onSelectLocation}
-        isCustomLocation={isCustomLocation}
-        onToggleCustomLocation={onToggleCustomLocation}
-        customLocationName={customLocationName}
-        setCustomLocationName={setCustomLocationName}
         locationPackages={locationPackages}
         packageId={packageId}
         setPackageId={setPackageId}
@@ -61,13 +69,7 @@ export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
       </div>
 
       <CoachSelector
-        sessionReady={Boolean(
-          (isCustomLocation
-            ? areaId && customLocationName.trim().length >= 5
-            : locationId) &&
-            firstMeetDate &&
-            sessionName,
-        )}
+        sessionReady={Boolean(locationId && firstMeetDate && sessionName)}
         availableCoaches={instructors}
         isLoading={instructorLoading}
         coachId={instructorId}

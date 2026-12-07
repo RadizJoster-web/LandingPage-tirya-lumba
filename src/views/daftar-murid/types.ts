@@ -35,19 +35,12 @@ export interface MuridStep1Props {
 }
 
 export interface MuridStep2Props {
-  classTypes: string[];
-  classType: string;
-  onSelectClassType: (v: string) => void;
   areas: Area[];
   areaId: string;
   setAreaId: (v: string) => void;
   areaLocations: Location[];
   locationId: string;
   onSelectLocation: (v: string) => void;
-  isCustomLocation: boolean;
-  onToggleCustomLocation: (v: boolean) => void;
-  customLocationName: string;
-  setCustomLocationName: (v: string) => void;
   locationPackages: LessonPackage[];
   packageId: string;
   setPackageId: (v: string) => void;

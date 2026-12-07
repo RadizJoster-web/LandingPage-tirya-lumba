@@ -70,16 +70,8 @@ export function useMuridSubmit({
     e.preventDefault();
     form.setErrorMsg('');
 
-    const hasValidLocation = form.isCustomLocation
-      ? Boolean(form.areaId && form.customLocationName.trim().length >= 5)
-      : Boolean(form.locationId);
-
-    if (!hasValidLocation || !form.packageId || !form.firstMeetDate || !form.sessionName || !form.instructorId) {
-      form.setErrorMsg(
-        form.isCustomLocation
-          ? 'Pastikan area, nama lengkap apartemen (min. 5 karakter), paket privat, tanggal, sesi, dan pelatih sudah diisi.'
-          : 'Pastikan kolam renang, paket, tanggal mulai, jam sesi, dan pelatih sudah dipilih.',
-      );
+    if (!form.locationId || !form.packageId || !form.firstMeetDate || !form.sessionName || !form.instructorId) {
+      form.setErrorMsg('Pastikan kolam renang, paket, tanggal mulai, jam sesi, dan pelatih sudah dipilih.');
       return;
     }
 

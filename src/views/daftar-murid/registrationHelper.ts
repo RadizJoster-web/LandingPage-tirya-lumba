@@ -53,10 +53,7 @@ export function buildStudentPayload(
     email: form.userEmail,
     schoolOrOffice: form.schoolOrOffice,
     tshirtSize: form.shirtSize,
-    locationId: form.isCustomLocation ? null : form.locationId,
-    areaId: form.areaId || null,
-    isCustomLocation: form.isCustomLocation,
-    customLocationName: form.isCustomLocation ? form.customLocationName.trim() : null,
+    locationId: form.locationId,
     packageId: form.packageId,
     firstMeetDate: form.firstMeetDate,
     firstMeetSession: form.sessionName,
@@ -75,9 +72,7 @@ export function createStudentSnapshot(
   return buildStudentSnapshot({
     payload,
     result,
-    locationLabel: form.isCustomLocation
-      ? `Lokasi Privat: ${form.customLocationName.trim()}`
-      : (form.selectedLocation?.name ?? ''),
+    locationLabel: form.selectedLocation?.name ?? '',
     packageType: form.selectedPackage?.type ?? '',
     packagePrice: form.grandTotal,
     instructorName: form.selectedInstructor?.fullName ?? '',
