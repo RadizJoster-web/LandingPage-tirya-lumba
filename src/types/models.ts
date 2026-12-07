@@ -46,6 +46,7 @@ export interface Location {
   category?: string | null;
   mapUrl?: string | null;
   imageUrl?: string | null;
+  ticketInfo?: string | null;
   isCoachRegistrationOpen?: boolean;
   areaId?: string;
   areaName?: string;
@@ -69,6 +70,7 @@ export interface LessonPackage {
   price: number;
   registrationFee?: number;
   sessionCount?: number;
+  description?: string | null;
   location?: PackageLocation | null;
 }
 

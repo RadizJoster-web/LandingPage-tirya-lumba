@@ -2,7 +2,7 @@ import React from 'react';
 import { Area, LessonPackage, Location } from '@/types';
 import { Select } from '@/components/ui/Select';
 import { formatRupiah } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { Check, Ticket } from 'lucide-react';
 
 interface PoolPackagePickerProps {
   areas: Area[];
@@ -29,6 +29,8 @@ export const PoolPackagePicker: React.FC<PoolPackagePickerProps> = ({
   setPackageId,
   isLoadingData,
 }) => {
+  const selectedPool = areaLocations.find((l) => l.id === locationId);
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -60,6 +62,15 @@ export const PoolPackagePicker: React.FC<PoolPackagePickerProps> = ({
           ))}
         </Select>
       </div>
+
+      {selectedPool?.ticketInfo && (
+        <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50/80 px-3.5 py-2.5 text-xs text-[#0077B6] dark:bg-sky-950/30 dark:border-sky-900 dark:text-sky-300">
+          <Ticket className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>
+            <strong>Info Tiket &amp; Kolam:</strong> {selectedPool.ticketInfo}
+          </span>
+        </div>
+      )}
 
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
@@ -113,10 +124,23 @@ export const PoolPackagePicker: React.FC<PoolPackagePickerProps> = ({
                     </div>
                   </div>
 
+                  {pkg.description && (
+                    <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                      {pkg.description}
+                    </p>
+                  )}
+
                   <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-baseline justify-between">
-                    <span className="font-heading font-extrabold text-sm text-[#0077B6] tabular-nums">
-                      {formatRupiah(pkg.price)}
-                    </span>
+                    <div>
+                      <span className="font-heading font-extrabold text-sm text-[#0077B6] tabular-nums block">
+                        {formatRupiah(pkg.price)}
+                      </span>
+                      {typeof pkg.registrationFee === 'number' && pkg.registrationFee > 0 && (
+                        <span className="text-[10px] text-slate-400 block">
+                          + Daftar baru {formatRupiah(pkg.registrationFee)}
+                        </span>
+                      )}
+                    </div>
                     <span className="text-[11px] text-slate-400">
                       {pkg.sessionCount || 4} Sesi
                     </span>
