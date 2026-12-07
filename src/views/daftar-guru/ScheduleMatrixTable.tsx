@@ -47,12 +47,12 @@ export const ScheduleMatrixTable: React.FC<ScheduleMatrixTableProps> = ({
         const rows = buildRows(sessionMap[pool.id] ?? []);
         return (
           <div key={pool.id} className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs dark:bg-slate-900 dark:border-slate-800">
-            <div className="px-4 py-3 bg-[#E0FBFC]/50 border-b border-slate-200/80 flex items-center justify-between dark:bg-slate-800/80 dark:border-slate-700">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#0077B6] dark:text-sky-300">
+            <div className="px-4 py-3 bg-[#E0FBFC]/50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 dark:bg-slate-800/80 dark:border-slate-700">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#0077B6] dark:text-sky-300 leading-snug">
                 {pool.name}
               </p>
-              <span className="text-[11px] text-slate-400">
-                Pilih sesi ketersediaan mengajar
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                Geser hari untuk memilih sesi
               </span>
             </div>
 
@@ -64,12 +64,15 @@ export const ScheduleMatrixTable: React.FC<ScheduleMatrixTableProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-xs border-collapse">
                   <thead>
-                    <tr className="bg-slate-50/80 border-b border-slate-100 dark:bg-slate-800/40 dark:border-slate-800">
-                      <th className="text-left font-semibold text-slate-500 px-3.5 py-2.5 whitespace-nowrap">
+                    <tr className="bg-slate-50 border-b border-slate-100 dark:bg-slate-800 dark:border-slate-800">
+                      <th
+                        scope="col"
+                        className="sticky left-0 z-10 bg-slate-50 dark:bg-slate-800 border-r border-slate-200/80 dark:border-slate-700 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] text-left font-semibold text-slate-500 px-3.5 py-2.5 whitespace-nowrap"
+                      >
                         Sesi Jam
                       </th>
                       {WEEK_ORDER.map((day) => (
-                        <th key={day} className="font-semibold text-slate-500 px-1.5 py-2.5 text-center min-w-[54px]">
+                        <th key={day} scope="col" className="font-semibold text-slate-500 px-1.5 py-2.5 text-center min-w-[54px]">
                           {day.slice(0, 3)}
                         </th>
                       ))}
@@ -78,12 +81,15 @@ export const ScheduleMatrixTable: React.FC<ScheduleMatrixTableProps> = ({
                   <tbody>
                     {rows.map((row) => (
                       <tr key={row.name} className="border-t border-slate-100 dark:border-slate-800">
-                        <td className="px-3.5 py-2.5 whitespace-nowrap">
+                        <th
+                          scope="row"
+                          className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-700 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] text-left font-normal px-3.5 py-2.5 whitespace-nowrap"
+                        >
                           <span className="font-bold text-[#1D3557] dark:text-slate-100">{row.name}</span>
                           <span className="block text-[10px] text-slate-400 tabular-nums">
                             {row.startTime}–{row.endTime}
                           </span>
-                        </td>
+                        </th>
                         {WEEK_ORDER.map((day) => {
                           const sessionName = row.byDay.get(day);
                           if (!sessionName) {

@@ -44,12 +44,12 @@ export const StepKolamJadwal: React.FC<GuruStep3Props> = ({
       />
 
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Matriks Jadwal Sesi Mengajar di Kolam Terpilih *
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 min-w-0">
+            Matriks Jadwal Sesi Mengajar *
           </label>
           {slotCount > 0 && (
-            <span className="text-xs font-bold text-[#0077B6] bg-[#E0FBFC] px-2.5 py-0.5 rounded-full">
+            <span className="shrink-0 whitespace-nowrap text-[11px] sm:text-xs font-bold text-[#0077B6] bg-[#E0FBFC] px-2.5 py-1 rounded-full">
               {slotCount} sesi dipilih
             </span>
           )}
