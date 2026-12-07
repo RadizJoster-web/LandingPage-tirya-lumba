@@ -13,7 +13,9 @@ export function proxy(request: NextRequest) {
   if (!request.cookies.has(SESSION_COOKIE)) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
-    return NextResponse.redirect(loginUrl);
+    const redirectRes = NextResponse.redirect(loginUrl);
+    redirectRes.headers.set('Cache-Control', 'no-store, must-revalidate');
+    return redirectRes;
   }
 
   // Halaman privat tidak boleh di-cache (arsitektur bagian D).

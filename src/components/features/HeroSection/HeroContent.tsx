@@ -38,7 +38,7 @@ export const HeroContent: React.FC<HeroContentProps> = ({
 
       {/* Primary & Secondary Action Buttons */}
       <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1">
-        <Link href="/daftar" className="w-full sm:w-auto">
+        <Link href="/daftar" prefetch={false} className="w-full sm:w-auto">
           <Button
             variant="primary"
             size="lg"

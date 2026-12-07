@@ -24,7 +24,7 @@ export const FooterSitemap: React.FC = () => {
           </Link>
         </li>
         <li>
-          <Link href="/daftar" className="hover:text-[#00B4D8] transition-colors">
+          <Link href="/daftar" prefetch={false} className="hover:text-[#00B4D8] transition-colors">
             Portal Pendaftaran
           </Link>
         </li>

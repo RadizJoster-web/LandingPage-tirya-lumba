@@ -41,10 +41,10 @@ export default function LoginParent() {
     setIsLoading(true);
     try {
       await login(email, password);
-      router.push(redirectTo);
+      router.refresh();
+      window.location.assign(redirectTo);
     } catch (err) {
       setError(toErrorMessage(err));
-    } finally {
       setIsLoading(false);
     }
   };

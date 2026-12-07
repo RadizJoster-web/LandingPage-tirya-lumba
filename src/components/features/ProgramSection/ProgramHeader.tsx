@@ -25,7 +25,7 @@ export const ProgramHeader: React.FC<ProgramHeaderProps> = ({
         </p>
       </div>
 
-      <Link href="/daftar/murid" className="shrink-0">
+      <Link href="/daftar/murid" prefetch={false} className="shrink-0">
         <Button
           variant="primary"
           size="md"

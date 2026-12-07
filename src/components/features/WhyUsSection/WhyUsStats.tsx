@@ -65,7 +65,7 @@ export const WhyUsStats: React.FC<WhyUsStatsProps> = ({ stats }) => {
       </div>
 
       <div className="pt-2 text-center">
-        <Link href="/daftar/murid">
+        <Link href="/daftar/murid" prefetch={false}>
           <Button
             variant="primary"
             size="lg"

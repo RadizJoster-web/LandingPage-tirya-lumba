@@ -30,7 +30,7 @@ export const GuestContentView: React.FC<GuestContentViewProps> = ({ name, email 
             </p>
           </div>
           <div className="pt-2">
-            <Link href="/daftar">
+            <Link href="/daftar" prefetch={false}>
               <Button
                 variant="primary"
                 size="md"

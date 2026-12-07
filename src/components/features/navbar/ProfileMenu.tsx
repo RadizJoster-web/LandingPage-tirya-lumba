@@ -59,6 +59,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
       <div className="mt-4 space-y-1 border-t border-slate-100 pt-3 dark:border-slate-800">
         <Link
           href="/profile"
+          prefetch={false}
           role="menuitem"
           onClick={onNavigate}
           className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#1D3557] hover:bg-[#E0FBFC]/50 transition-colors dark:text-slate-200 dark:hover:bg-slate-800"
@@ -73,6 +74,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
         {!registration && (
           <Link
             href="/daftar"
+            prefetch={false}
             role="menuitem"
             onClick={onNavigate}
             className="flex items-center justify-between rounded-xl bg-[#00B4D8] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0077B6] transition-colors"
