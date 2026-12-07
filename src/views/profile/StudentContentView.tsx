@@ -34,7 +34,7 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
         {/* Ringkasan Sesi */}
         <StudentSessionProgress
           activeSessions={activeSessions}
-          totalSessions={4}
+          totalSessions={snapshot.packageSessionCount ?? 4}
         />
 
         {/* Rincian Label-Nilai */}
@@ -58,16 +58,30 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
             )}
             {hasSession && (
               <div>
-                <span className="block text-[11px] font-medium text-slate-400">Jadwal &amp; Hari Latihan</span>
-                {formattedDate && (
-                  <span className="font-semibold text-[#1D3557] dark:text-slate-200 mt-0.5 block">
-                    {formattedDate}
-                  </span>
-                )}
-                {snapshot.firstMeetSession && (
-                  <span className="font-medium text-slate-600 dark:text-slate-300 mt-0.5 block">
-                    {snapshot.firstMeetSession} {timeStr ? `(${timeStr} WIB)` : ''}
-                  </span>
+                <span className="block text-[11px] font-medium text-slate-400">
+                  {snapshot.flexibleSchedules?.length ? 'Jadwal Fleksibel (Atlit)' : 'Jadwal & Hari Latihan'}
+                </span>
+                {snapshot.flexibleSchedules?.length ? (
+                  <ul className="mt-1 space-y-1">
+                    {snapshot.flexibleSchedules.map((slot, idx) => (
+                      <li key={`${slot.date}-${slot.sessionName}-${idx}`} className="font-semibold text-[#1D3557] dark:text-slate-200 text-xs">
+                        {idx + 1}. {formatDateId(slot.date)} · {slot.sessionName}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <>
+                    {formattedDate && (
+                      <span className="font-semibold text-[#1D3557] dark:text-slate-200 mt-0.5 block">
+                        {formattedDate}
+                      </span>
+                    )}
+                    {snapshot.firstMeetSession && (
+                      <span className="font-medium text-slate-600 dark:text-slate-300 mt-0.5 block">
+                        {snapshot.firstMeetSession} {timeStr ? `(${timeStr} WIB)` : ''}
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
             )}

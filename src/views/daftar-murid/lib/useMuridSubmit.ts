@@ -70,6 +70,20 @@ export function useMuridSubmit({
     e.preventDefault();
     form.setErrorMsg('');
 
+    if (form.isAtlitPackage) {
+      const slots = form.flexibleSchedules;
+      const incomplete = slots.findIndex((s) => !s.date || !s.sessionName);
+      if (slots.length === 0 || incomplete !== -1) {
+        form.setErrorMsg(`Mohon lengkapi tanggal & sesi untuk Pertemuan ${incomplete + 1}.`);
+        return;
+      }
+      const uniqueKeys = new Set(slots.map((s) => `${s.date}|${s.sessionName}`));
+      if (uniqueKeys.size !== slots.length) {
+        form.setErrorMsg('Jadwal antar pertemuan tidak boleh memiliki tanggal & sesi yang sama.');
+        return;
+      }
+    }
+
     if (!form.locationId || !form.packageId || !form.firstMeetDate || !form.sessionName || !form.instructorId) {
       form.setErrorMsg('Pastikan kolam renang, paket, tanggal mulai, jam sesi, dan pelatih sudah dipilih.');
       return;

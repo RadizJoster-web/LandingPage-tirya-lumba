@@ -8,6 +8,11 @@ import { saveDraft, loadDraft, clearDraft } from '@/lib/draftStorage';
 
 export const MURID_DRAFT_KEY = 'tl_draft_murid';
 
+export const isAtlitType = (type?: string) => {
+  const t = (type ?? '').trim().toLowerCase();
+  return t.includes('atlit') || t.includes('prestasi');
+};
+
 export function useMuridForm(
   userEmail: string,
   initialSnapshot?: StudentRegistrationSnapshot | null,
@@ -20,7 +25,6 @@ export function useMuridForm(
   const bio = useBiodataState(initialSnapshot, currentUser);
   const sel = useClassSelectionState(setErrorMsg);
 
-  // Restore draft on mount / when userEmail is ready
   useEffect(() => {
     if (!userEmail) return;
     const d = loadDraft<any>(MURID_DRAFT_KEY, userEmail);
@@ -39,6 +43,7 @@ export function useMuridForm(
     if (d.packageId) sel.setPackageId(d.packageId);
     if (d.firstMeetDate) sel.setFirstMeetDate(d.firstMeetDate);
     if (d.sessionName) sel.setSessionName(d.sessionName);
+    if (Array.isArray(d.flexibleSchedules)) sel.setFlexibleSchedules(d.flexibleSchedules);
     if (d.instructorId) sel.setInstructorId(d.instructorId);
     if (d.paymentMethod) sel.setPaymentMethod(d.paymentMethod);
   }, [userEmail]);
@@ -48,22 +53,13 @@ export function useMuridForm(
       MURID_DRAFT_KEY,
       {
         step: nextStep ?? step,
-        name: bio.name,
-        birthPlace: bio.birthPlace,
-        birthDate: bio.birthDate,
-        gender: bio.gender,
-        address: bio.address,
-        phone: bio.phone,
-        schoolOrOffice: bio.schoolOrOffice,
-        shirtSize: bio.shirtSize,
-        areaId: sel.areaId,
-        locationId: sel.locationId,
-        packageId: sel.packageId,
-        firstMeetDate: sel.firstMeetDate,
-        sessionName: sel.sessionName,
-        instructorId: sel.instructorId,
-        paymentMethod: sel.paymentMethod,
-        ...extra,
+        name: bio.name, birthPlace: bio.birthPlace, birthDate: bio.birthDate,
+        gender: bio.gender, address: bio.address, phone: bio.phone,
+        schoolOrOffice: bio.schoolOrOffice, shirtSize: bio.shirtSize,
+        areaId: sel.areaId, locationId: sel.locationId, packageId: sel.packageId,
+        firstMeetDate: sel.firstMeetDate, sessionName: sel.sessionName,
+        flexibleSchedules: sel.flexibleSchedules, instructorId: sel.instructorId,
+        paymentMethod: sel.paymentMethod, ...extra,
       },
       userEmail,
     );
@@ -85,56 +81,60 @@ export function useMuridForm(
   }, [sel.locationId, sel.areaId, data.locations, sel]);
 
   const currentAge = useMemo(() => calculateAge(bio.birthDate), [bio.birthDate]);
-
   const areaLocations = useMemo(
     () => data.locations.filter((loc) => !sel.areaId || loc.areaId === sel.areaId),
     [data.locations, sel.areaId],
   );
 
-  const locationPackages = useMemo(
-    () => data.packages.filter((pkg) => (pkg.locationId ?? pkg.location?.id) === sel.locationId),
-    [data.packages, sel.locationId],
-  );
+  const locationPackages = useMemo(() => {
+    const byLoc = data.packages.filter((pkg) => (pkg.locationId ?? pkg.location?.id) === sel.locationId);
+    if (!bio.birthDate) return byLoc;
+    return byLoc.filter((pkg) => {
+      const cat = (pkg.ageCategory ?? 'ALL').toUpperCase();
+      if (cat === 'ANAK') return currentAge < 15;
+      if (cat === 'DEWASA') return currentAge >= 15;
+      return true;
+    });
+  }, [data.packages, sel.locationId, bio.birthDate, currentAge]);
 
-  const selectedLocation = useMemo(
-    () => data.locations.find((l) => l.id === sel.locationId),
-    [data.locations, sel.locationId],
-  );
+  const selectedLocation = useMemo(() => data.locations.find((l) => l.id === sel.locationId), [data.locations, sel.locationId]);
+  const selectedPackage = useMemo(() => data.packages.find((p) => p.id === sel.packageId), [data.packages, sel.packageId]);
+  const selectedInstructor = useMemo(() => data.instructors.find((i) => i.instructorId === sel.instructorId), [data.instructors, sel.instructorId]);
 
-  const selectedPackage = useMemo(
-    () => data.packages.find((p) => p.id === sel.packageId),
-    [data.packages, sel.packageId],
-  );
+  const isAtlitPackage = isAtlitType(selectedPackage?.type);
+  const atlitCount = isAtlitPackage ? (selectedPackage?.sessionCount || 4) : 0;
 
-  const selectedInstructor = useMemo(
-    () => data.instructors.find((i) => i.instructorId === sel.instructorId),
-    [data.instructors, sel.instructorId],
-  );
-
-  const coursePrice = selectedPackage?.price ?? selectedLocation?.regularPrice ?? 0;
-  const adminFee = coursePrice > 0 ? 5000 : 0;
-  const grandTotal = coursePrice + adminFee;
-
-  const handleNextStep1 = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg('');
-    if (!bio.name || !bio.birthPlace || !bio.birthDate || !bio.address || !bio.phone || !bio.schoolOrOffice) {
-      setErrorMsg('Mohon lengkapi seluruh kolom biodata bertanda bintang (*).');
-      return;
+  useEffect(() => {
+    if (!isAtlitPackage) return;
+    if (sel.flexibleSchedules.length !== atlitCount) {
+      sel.setFlexibleSchedules(
+        Array.from({ length: atlitCount }, (_, idx) => sel.flexibleSchedules[idx] ?? { date: '', sessionName: '' }),
+      );
     }
-    persistDraft(2);
-    setStep(2);
-  };
+  }, [isAtlitPackage, atlitCount]);
+
+  // Sinkronkan pertemuan ke-1 Atlit ke firstMeetDate & sessionName untuk pencarian pelatih
+  useEffect(() => {
+    if (!isAtlitPackage) return;
+    const first = sel.flexibleSchedules[0];
+    if (first?.date && first.date !== sel.firstMeetDate) sel.onSelectFirstMeetDate(first.date);
+    if (first?.sessionName && first.sessionName !== sel.sessionName) sel.setSessionName(first.sessionName);
+  }, [isAtlitPackage, sel.flexibleSchedules]);
+
+  const isRenewal = currentUser?.role === 'STUDENT';
+  const coursePrice = selectedPackage?.price ?? selectedLocation?.regularPrice ?? 0;
+  const registrationFee = coursePrice > 0 && !isRenewal ? (selectedPackage?.registrationFee ?? 100000) : 0;
+  const grandTotal = coursePrice + registrationFee;
 
   return {
     step, setStep, errorMsg, setErrorMsg, isSubmitting, setIsSubmitting,
-    userEmail, ...bio, currentAge, handleNextStep1, ...sel,
+    userEmail, ...bio, currentAge, ...sel,
     areas: data.areas, locations: data.locations, packages: data.packages,
     isLoadingData: data.isLoadingData, sessions: data.sessions,
     sessionLoading: data.sessionLoading, instructors: data.instructors,
     instructorLoading: data.instructorLoading, areaLocations, locationPackages,
-    selectedLocation, selectedPackage, selectedInstructor, coursePrice,
-    adminFee, grandTotal, persistDraft,
+    selectedLocation, selectedPackage, selectedInstructor, isAtlitPackage,
+    isRenewal, coursePrice, registrationFee, grandTotal, persistDraft,
     clearDraft: () => clearDraft(MURID_DRAFT_KEY, userEmail),
   };
 }

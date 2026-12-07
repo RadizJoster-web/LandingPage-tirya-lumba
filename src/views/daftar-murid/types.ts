@@ -1,6 +1,7 @@
 import {
   Area,
   AvailableInstructor,
+  FlexibleScheduleSlot,
   Gender,
   LessonPackage,
   Location,
@@ -44,6 +45,9 @@ export interface MuridStep2Props {
   locationPackages: LessonPackage[];
   packageId: string;
   setPackageId: (v: string) => void;
+  isAtlitPackage: boolean;
+  flexibleSchedules: FlexibleScheduleSlot[];
+  setFlexibleSchedules: (v: FlexibleScheduleSlot[]) => void;
   firstMeetDate: string;
   setFirstMeetDate: (v: string) => void;
   sessions: SessionSlot[];
@@ -67,7 +71,10 @@ export interface MuridStep3Props {
   instructorName: string;
   firstMeetDate: string;
   sessionName: string;
+  flexibleSchedules?: FlexibleScheduleSlot[];
   packagePrice: number;
+  registrationFee: number;
+  isRenewal: boolean;
   paymentMethod: PaymentMethod;
   setPaymentMethod: (v: PaymentMethod) => void;
   paymentProofName: string;

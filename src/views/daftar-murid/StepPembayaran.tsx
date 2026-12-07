@@ -14,7 +14,10 @@ export const StepPembayaran: React.FC<MuridStep3Props> = ({
   instructorName,
   firstMeetDate,
   sessionName,
+  flexibleSchedules,
   packagePrice,
+  registrationFee,
+  isRenewal,
   paymentMethod,
   setPaymentMethod,
   paymentProofName,
@@ -38,7 +41,10 @@ export const StepPembayaran: React.FC<MuridStep3Props> = ({
         instructorName={instructorName}
         firstMeetDate={firstMeetDate}
         sessionName={sessionName}
+        flexibleSchedules={flexibleSchedules}
         packagePrice={packagePrice}
+        registrationFee={registrationFee}
+        isRenewal={isRenewal}
       />
 
       <PaymentMethodSelector

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { CoachSelector } from './CoachSelector';
 import { PoolPackagePicker } from './PoolPackagePicker';
 import { SessionSlotPicker } from './SessionSlotPicker';
+import { FlexibleAtlitSchedulePicker } from './FlexibleAtlitSchedulePicker';
 import { getLocalTodayStr } from './lib/sessionTimeHelper';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
@@ -18,6 +19,9 @@ export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
   locationPackages,
   packageId,
   setPackageId,
+  isAtlitPackage,
+  flexibleSchedules,
+  setFlexibleSchedules,
   firstMeetDate,
   setFirstMeetDate,
   sessions,
@@ -49,24 +53,32 @@ export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
         isLoadingData={isLoadingData}
       />
 
-      <div className="space-y-4">
-        <Input
-          label="Tanggal Mulai Les Pertama *"
-          type="date"
-          min={todayStr}
-          value={firstMeetDate}
-          onChange={(e) => setFirstMeetDate(e.target.value)}
-          required
+      {isAtlitPackage && locationId ? (
+        <FlexibleAtlitSchedulePicker
+          locationId={locationId}
+          slots={flexibleSchedules}
+          onChange={setFlexibleSchedules}
         />
+      ) : (
+        <div className="space-y-4">
+          <Input
+            label="Tanggal Mulai Les Pertama *"
+            type="date"
+            min={todayStr}
+            value={firstMeetDate}
+            onChange={(e) => setFirstMeetDate(e.target.value)}
+            required
+          />
 
-        <SessionSlotPicker
-          firstMeetDate={firstMeetDate}
-          sessions={sessions}
-          sessionLoading={sessionLoading}
-          sessionName={sessionName}
-          setSessionName={setSessionName}
-        />
-      </div>
+          <SessionSlotPicker
+            firstMeetDate={firstMeetDate}
+            sessions={sessions}
+            sessionLoading={sessionLoading}
+            sessionName={sessionName}
+            setSessionName={setSessionName}
+          />
+        </div>
+      )}
 
       <CoachSelector
         sessionReady={Boolean(locationId && firstMeetDate && sessionName)}

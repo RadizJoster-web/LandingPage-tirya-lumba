@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PaymentMethod } from '@/types';
+import { FlexibleScheduleSlot, PaymentMethod } from '@/types';
 
 export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
   // Step 2
@@ -8,6 +8,7 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
   const [packageId, setPackageId] = useState('');
   const [firstMeetDate, setFirstMeetDate] = useState('');
   const [sessionName, setSessionName] = useState('');
+  const [flexibleSchedules, setFlexibleSchedules] = useState<FlexibleScheduleSlot[]>([]);
   const [instructorId, setInstructorId] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
 
@@ -20,6 +21,7 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
     setLocationId('');
     setPackageId('');
     setSessionName('');
+    setFlexibleSchedules([]);
     setInstructorId('');
   };
 
@@ -27,6 +29,7 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
     setLocationId(id);
     setPackageId('');
     setSessionName('');
+    setFlexibleSchedules([]);
     setInstructorId('');
   };
 
@@ -72,6 +75,8 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
     onSelectFirstMeetDate,
     sessionName,
     setSessionName,
+    flexibleSchedules,
+    setFlexibleSchedules,
     instructorId,
     setInstructorId,
     photoFile,
