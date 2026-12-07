@@ -11,6 +11,7 @@ import { ProfileIdentitySidebar } from './ProfileIdentitySidebar';
 import { GuestContentView } from './GuestContentView';
 import { StudentContentView } from './StudentContentView';
 import { TeacherContentView } from './TeacherContentView';
+import { RejectionNoticeBanner } from './RejectionNoticeBanner';
 import { InstructorRegistrationSnapshot, StudentRegistrationSnapshot } from '@/types';
 
 export default function ProfileParent() {
@@ -74,6 +75,9 @@ export default function ProfileParent() {
   ) : isTeacher ? (
     <>
       <Badge variant="azure" size="sm" className="text-[10px] gap-1"><Check className="w-3 h-3" /> Akun terverifikasi</Badge>
+      {registration?.status === 'REJECTED' && (
+        <Badge variant="coral" size="sm" className="text-[10px]">Ditolak</Badge>
+      )}
       {registration?.kind === 'instructor' && registration.license ? (
         <Badge variant="azure" size="sm" className="text-[10px]">{registration.license}</Badge>
       ) : null}
@@ -98,9 +102,16 @@ export default function ProfileParent() {
         />
       }
     >
-      {isStudent ? (
-        <StudentContentView snapshot={registration as StudentRegistrationSnapshot} email={user.email} />
-      ) : isTeacher ? (
+      <div className="space-y-5 flex-1">
+        {registration?.status === 'REJECTED' && (
+          <RejectionNoticeBanner
+            reason={registration.rejectionReason}
+            retryHref={isTeacher ? '/daftar/guru' : '/daftar/murid'}
+          />
+        )}
+        {isStudent ? (
+          <StudentContentView snapshot={registration as StudentRegistrationSnapshot} email={user.email} />
+        ) : isTeacher ? (
         <TeacherContentView
           snapshot={
             (registration?.kind === 'instructor'
@@ -129,6 +140,7 @@ export default function ProfileParent() {
       ) : (
         <GuestContentView name={currentName} email={user.email} />
       )}
+      </div>
     </ProfileLayout>
   );
 }
