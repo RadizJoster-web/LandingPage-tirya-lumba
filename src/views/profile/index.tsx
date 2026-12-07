@@ -59,6 +59,8 @@ export default function ProfileParent() {
 
   const currentName = user.fullName || registration?.fullName || user.email;
 
+  const teacherStatus = registration?.status ?? (user.role === 'INSTRUCTOR' ? 'APPROVED' : 'PENDING');
+
   const tagline = isStudent
     ? registration.status === 'APPROVED'
       ? 'Peserta kursus renang aktif'
@@ -66,7 +68,11 @@ export default function ProfileParent() {
         ? 'Pendaftaran ditolak'
         : 'Menunggu verifikasi pendaftaran'
     : isTeacher
-      ? 'Pelatih renang profesional'
+      ? teacherStatus === 'PENDING'
+        ? 'Menunggu verifikasi pendaftaran pelatih'
+        : teacherStatus === 'REJECTED'
+          ? 'Pendaftaran pelatih ditolak'
+          : 'Pelatih renang profesional'
       : 'Akun baru';
 
   const badges = isStudent ? (
@@ -79,9 +85,9 @@ export default function ProfileParent() {
   ) : isTeacher ? (
     <>
       <Badge variant="azure" size="sm" className="text-[10px] gap-1"><Check className="w-3 h-3" /> Akun terverifikasi</Badge>
-      {registration?.status === 'REJECTED' && (
-        <Badge variant="coral" size="sm" className="text-[10px]">Ditolak</Badge>
-      )}
+      <Badge variant={teacherStatus === 'APPROVED' ? 'success' : 'coral'} size="sm" className="text-[10px]">
+        {teacherStatus === 'APPROVED' ? 'Aktif' : teacherStatus === 'REJECTED' ? 'Ditolak' : 'Menunggu Verifikasi'}
+      </Badge>
       {registration?.kind === 'instructor' && registration.license ? (
         <Badge variant="azure" size="sm" className="text-[10px]">{registration.license}</Badge>
       ) : null}

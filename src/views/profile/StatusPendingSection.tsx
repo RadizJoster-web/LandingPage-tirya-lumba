@@ -38,7 +38,10 @@ export const StatusPendingSection: React.FC<StatusPendingSectionProps> = ({
               Pendaftaran Berhasil Dikirim &amp; Menunggu Verifikasi
             </h3>
             <p className="text-xs leading-relaxed text-amber-900/90">
-              Data kesiswaan dan bukti pembayaran Anda sedang dalam proses peninjauan oleh tim admin PT Tirya Lumba. Anda <strong>tidak perlu mendaftar ulang</strong>.
+              {isStudent
+                ? 'Data kesiswaan dan bukti pembayaran Anda sedang dalam proses peninjauan oleh tim admin PT Tirya Lumba.'
+                : 'Data kualifikasi, CV, dan pilihan jadwal mengajar Anda sedang dalam proses peninjauan oleh tim admin PT Tirya Lumba.'}{' '}
+              Anda <strong>tidak perlu mendaftar ulang</strong>.
             </p>
           </div>
         </div>

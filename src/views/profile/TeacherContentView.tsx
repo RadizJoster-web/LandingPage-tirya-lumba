@@ -1,5 +1,6 @@
 import React from 'react';
 import { InstructorRegistrationSnapshot } from '@/types';
+import { StatusPendingSection } from './StatusPendingSection';
 import { TeacherMetricsRow } from './TeacherMetricsRow';
 import { TeacherScheduleCard } from './TeacherScheduleCard';
 import { TeacherQualificationCard } from './TeacherQualificationCard';
@@ -14,6 +15,7 @@ export const TeacherContentView: React.FC<TeacherContentViewProps> = ({
   snapshot,
   email,
 }) => {
+  const isPending = snapshot.status === 'PENDING';
   const scheduleCount = snapshot.schedules?.length || snapshot.scheduleLabels?.length || 0;
   const activeStudents = snapshot.schedules?.reduce(
     (acc, cur) => acc + (cur.totalStudents ?? 0),
@@ -22,16 +24,22 @@ export const TeacherContentView: React.FC<TeacherContentViewProps> = ({
 
   return (
     <div className="space-y-5 flex-1">
-      {/* 4 Kartu Angka */}
-      <TeacherMetricsRow
-        scheduleCount={scheduleCount}
-        activeStudents={activeStudents}
-        experience={snapshot.experience}
-        accreditation={snapshot.license}
-      />
+      {isPending ? (
+        <StatusPendingSection isStudent={false} />
+      ) : (
+        <>
+          {/* 4 Kartu Angka */}
+          <TeacherMetricsRow
+            scheduleCount={scheduleCount}
+            activeStudents={activeStudents}
+            experience={snapshot.experience}
+            accreditation={snapshot.license}
+          />
 
-      {/* Jadwal Mengajar */}
-      <TeacherScheduleCard snapshot={snapshot} />
+          {/* Jadwal Mengajar */}
+          <TeacherScheduleCard snapshot={snapshot} />
+        </>
+      )}
 
       {/* Kualifikasi */}
       <TeacherQualificationCard snapshot={snapshot} />
