@@ -2,6 +2,7 @@ import React from 'react';
 import { LogOut, MessageCircle } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { CS_WHATSAPP } from '@/lib/constants';
 
 interface ProfileIdentitySidebarProps {
   name: string;
@@ -57,7 +58,7 @@ export const ProfileIdentitySidebar: React.FC<ProfileIdentitySidebarProps> = ({
       {/* Tindakan Akun */}
       <div className="space-y-2 pt-1">
         <a
-          href={`https://wa.me/6281234567890?text=${waMessage}`}
+          href={`https://wa.me/${CS_WHATSAPP}?text=${waMessage}`}
           target="_blank"
           rel="noopener noreferrer"
           className="block w-full"

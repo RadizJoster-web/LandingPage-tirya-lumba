@@ -69,7 +69,7 @@ export const HeroContent: React.FC<HeroContentProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-[#0077B6] shrink-0" />
-          <span>Jadwal Latihan Fleksibel</span>
+          <span>Pilihan Jadwal Terstruktur</span>
         </div>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-[#0077B6] shrink-0" />

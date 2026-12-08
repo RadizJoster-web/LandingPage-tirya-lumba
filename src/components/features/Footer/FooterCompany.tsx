@@ -34,7 +34,7 @@ export const FooterCompany: React.FC = () => {
         </p>
         <p className="flex items-center gap-2">
           <Phone className="w-3.5 h-3.5 text-[#00B4D8] shrink-0" />
-          0812-3456-7890 (Customer Service)
+          0857-8259-9453 (Customer Service)
         </p>
         <p className="flex items-center gap-2">
           <Mail className="w-3.5 h-3.5 text-[#00B4D8] shrink-0" />

@@ -11,7 +11,7 @@ export const WhyUsFeatures: React.FC = () => {
     },
     {
       icon: Calendar,
-      title: 'Jadwal & Lokasi Fleksibel',
+      title: 'Pilihan Jadwal & Lokasi Lengkap',
       description:
         'Pilih kolam renang mitra terdekat, hari latihan, dan jam sesi yang paling sesuai dengan rutinitas harian Anda tanpa bentrok.',
     },

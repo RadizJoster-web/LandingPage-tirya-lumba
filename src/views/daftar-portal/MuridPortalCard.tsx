@@ -32,7 +32,7 @@ export const MuridPortalCard: React.FC = () => {
         {/* Clean > typographic list items */}
         <div className="space-y-2.5 text-xs font-medium text-slate-600 mb-8 dark:text-slate-300">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[#0077B6]">&gt;</span> Pilih kolam mitra dan sesi waktu fleksibel
+            <span className="font-bold text-[#0077B6]">&gt;</span> Pilih kolam mitra dan sesi waktu yang sesuai
           </div>
           <div className="flex items-center gap-2">
             <span className="font-bold text-[#0077B6]">&gt;</span> Metode pembayaran QRIS, Transfer Bank, atau Tunai
