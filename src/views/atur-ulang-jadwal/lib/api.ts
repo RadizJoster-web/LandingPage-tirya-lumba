@@ -31,7 +31,7 @@ export async function fetchRescheduleStatus(): Promise<RescheduleStatusData> {
 
 export async function submitReschedule(schedules: Array<{ locationId: string; dayOfWeek: string; sessionName: string }>) {
   const res = await request('/instructors/reschedule', {
-    method: 'POST',
+    method: 'PUT',
     body: { schedules },
   });
   return res.data;
