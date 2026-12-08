@@ -77,8 +77,8 @@ export function useMuridSubmit({
         form.setErrorMsg('Jadwal Kelas Atlit tidak boleh di minggu ini, minimal dimulai minggu depan.');
         return;
       }
-      if (slots[0].date === slots[1].date) {
-        form.setErrorMsg('Pertemuan 1 dan Pertemuan 2 harus pada 2 tanggal berbeda dalam minggu yang sama.');
+      if (slots[0].date === slots[1].date && slots[0].sessionName === slots[1].sessionName) {
+        form.setErrorMsg('Jika memilih tanggal yang sama, sesi Pertemuan 1 dan Pertemuan 2 harus berbeda.');
         return;
       }
       const { weekStart, weekEnd } = getWeekBoundsStr(slots[0].date);

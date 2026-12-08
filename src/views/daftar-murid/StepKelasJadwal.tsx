@@ -89,7 +89,10 @@ export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
                 flexibleSchedules[0]?.sessionName &&
                 flexibleSchedules[1]?.date &&
                 flexibleSchedules[1]?.sessionName &&
-                flexibleSchedules[0].date !== flexibleSchedules[1].date,
+                !(
+                  flexibleSchedules[0].date === flexibleSchedules[1].date &&
+                  flexibleSchedules[0].sessionName === flexibleSchedules[1].sessionName
+                ),
               )
             : Boolean(locationId && firstMeetDate && sessionName)
         }
