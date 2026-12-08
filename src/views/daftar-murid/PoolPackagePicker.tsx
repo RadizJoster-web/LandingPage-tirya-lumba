@@ -109,7 +109,7 @@ export const PoolPackagePicker: React.FC<PoolPackagePickerProps> = ({
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                        {isPrivat ? '1-on-1 Intensif' : isAtlit ? 'Jadwal Fleksibel' : 'Kelas Kelompok'}
+                        {isPrivat ? '1-on-1 Intensif' : isAtlit ? 'Program Bulanan' : 'Kelas Kelompok'}
                       </span>
                       <h4 className="font-heading font-bold text-sm text-[#1D3557] dark:text-slate-100">
                         Paket {typeName} {ageBadge ? `· ${ageBadge}` : ''}
@@ -142,7 +142,7 @@ export const PoolPackagePicker: React.FC<PoolPackagePickerProps> = ({
                       )}
                     </div>
                     <span className="text-[11px] text-slate-400">
-                      {pkg.sessionCount || 4} Sesi
+                      {isAtlit ? 'Per Bulan' : `${pkg.sessionCount || 4} Sesi`}
                     </span>
                   </div>
                 </div>

@@ -4,12 +4,14 @@ interface StudentSessionProgressProps {
   activeSessions: number;
   totalSessions?: number;
   status?: string;
+  isAtlit?: boolean;
 }
 
 export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
   activeSessions,
   totalSessions = 4,
   status = 'APPROVED',
+  isAtlit = false,
 }) => {
   const safeTotal = Math.max(totalSessions, 1);
   const safeActive = Math.max(0, Math.min(activeSessions, safeTotal));
@@ -25,7 +27,9 @@ export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
               Menunggu Verifikasi Admin
             </span>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Kuota {safeTotal} pertemuan akan aktif setelah pendaftaran disetujui.
+              {isAtlit
+                ? 'Program bulanan Kelas Atlit (2×/minggu) akan aktif setelah pendaftaran disetujui.'
+                : `Kuota ${safeTotal} pertemuan akan aktif setelah pendaftaran disetujui.`}
             </p>
           </>
         ) : isRejected ? (
@@ -34,7 +38,16 @@ export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
               Pendaftaran Ditolak
             </span>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Perbaiki data pendaftaran Anda dan ajukan ulang untuk mengaktifkan sesi.
+              Perbaiki data pendaftaran Anda dan ajukan ulang untuk mengaktifkan program.
+            </p>
+          </>
+        ) : isAtlit ? (
+          <>
+            <span className="font-heading font-extrabold text-lg sm:text-xl text-[#0077B6] dark:text-[#00B4D8] block">
+              Program Bulanan Aktif
+            </span>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              Jadwal rutin 2×/minggu selama 1 bulan (tanpa sistem kuota sesi).
             </p>
           </>
         ) : (
@@ -54,7 +67,7 @@ export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
         )}
       </div>
 
-      {!isPending && !isRejected && (
+      {!isPending && !isRejected && !isAtlit && (
         <div className="flex items-center gap-1.5 shrink-0" aria-label={`Sisa ${safeActive} dari ${safeTotal} sesi`}>
           {Array.from({ length: safeTotal }).map((_, idx) => {
             const isRemaining = idx < safeActive;

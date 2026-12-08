@@ -135,7 +135,9 @@ export const ProgramDetailModal: React.FC<ProgramDetailModalProps> = ({ pool, on
                         {formatRupiah(pkg.price)}
                       </span>
                       <span className="text-xs font-semibold text-slate-400">
-                        / {pkg.sessionCount ?? 4} sesi
+                        {/(atlit|prestasi)/i.test(pkg.type || '')
+                          ? '/ bulan'
+                          : `/ ${pkg.sessionCount ?? 4} sesi`}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">

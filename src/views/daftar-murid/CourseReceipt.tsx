@@ -60,7 +60,7 @@ export const CourseReceipt: React.FC<CourseReceiptProps> = ({
         </div>
         {hasFlexible ? (
           <div className="pt-1 space-y-1">
-            <span className="text-slate-500 block">Jadwal Pertemuan ({flexibleSchedules!.length} Sesi)</span>
+            <span className="text-slate-500 block">Jadwal Pertemuan (2×/Minggu · 1 Bulan)</span>
             <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5 space-y-1 text-xs">
               {flexibleSchedules!.map((s, i) => (
                 <div key={`${s.date}-${s.sessionName}-${i}`} className="flex justify-between gap-2">

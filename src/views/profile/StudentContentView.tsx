@@ -16,6 +16,8 @@ interface StudentContentViewProps {
 export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot, email }) => {
   const isApproved = snapshot.status === 'APPROVED';
   const activeSessions = snapshot.activeSessions ?? 0;
+  const normPkg = (snapshot.packageType ?? '').trim().toLowerCase();
+  const isAtlit = normPkg.includes('atlit') || normPkg.includes('prestasi') || Boolean(snapshot.flexibleSchedules?.length);
   const timeStr = snapshot.timeRange || getSessionTime(snapshot.firstMeetSession, snapshot.startTime, snapshot.endTime);
   const dateStr = snapshot.firstMeetDate || '';
   const formattedDate = dateStr ? formatDateId(dateStr) : '';
@@ -37,11 +39,12 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
           Program Kursus
         </h2>
 
-        {/* Ringkasan Sesi */}
+        {/* Ringkasan Sesi / Program Bulanan */}
         <StudentSessionProgress
           activeSessions={activeSessions}
           totalSessions={snapshot.packageSessionCount ?? 4}
           status={snapshot.status}
+          isAtlit={isAtlit}
         />
 
         {/* Rincian Label-Nilai */}
