@@ -6,6 +6,7 @@ import { StudentSessionProgress } from './StudentSessionProgress';
 import { StudentCoachPanel } from './StudentCoachPanel';
 import { StudentAttendanceHistoryCard } from './StudentAttendanceHistoryCard';
 import { StudentPersonalDataCard } from './StudentPersonalDataCard';
+import { AtlitScheduleGrid } from './AtlitScheduleGrid';
 
 interface StudentContentViewProps {
   snapshot: StudentRegistrationSnapshot;
@@ -88,32 +89,10 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
               </div>
             )}
             {Boolean(snapshot.flexibleSchedules?.length) && (
-              <div className="sm:col-span-2 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 p-3.5 border border-sky-200/70 dark:border-sky-800/60 space-y-2">
-                <span className="text-[11px] font-semibold text-[#0077B6] dark:text-[#00B4D8] uppercase tracking-wider block">
-                  Jadwal Kelas Atlit ({snapshot.flexibleSchedules!.length} Pertemuan)
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {snapshot.flexibleSchedules!.map((slot, idx) => (
-                    <div
-                      key={`${slot.date}-${slot.sessionName}-${idx}`}
-                      className="rounded-lg bg-white dark:bg-slate-800 px-3 py-2 border border-sky-100 dark:border-slate-700 text-xs"
-                    >
-                      <span className="font-bold text-[#0077B6] dark:text-[#00B4D8]">
-                        Pertemuan {idx + 1}:
-                      </span>{' '}
-                      <span className="font-semibold text-[#1D3557] dark:text-slate-200">
-                        {new Date(slot.date).toLocaleDateString('id-ID', {
-                          weekday: 'short',
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </span>{' '}
-                      • {slot.sessionName}
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <AtlitScheduleGrid
+                locationId={snapshot.locationId}
+                schedules={snapshot.flexibleSchedules!}
+              />
             )}
           </div>
         )}
