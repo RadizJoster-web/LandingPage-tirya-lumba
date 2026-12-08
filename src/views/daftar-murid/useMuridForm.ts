@@ -69,6 +69,8 @@ export function useMuridForm(
     locationId: sel.locationId,
     firstMeetDate: sel.firstMeetDate,
     sessionName: sel.sessionName,
+    secondMeetDate: sel.flexibleSchedules[1]?.date ?? '',
+    secondSessionName: sel.flexibleSchedules[1]?.sessionName ?? '',
     packageId: sel.packageId,
     onError: setErrorMsg,
   });
@@ -102,7 +104,7 @@ export function useMuridForm(
   const selectedInstructor = useMemo(() => data.instructors.find((i) => i.instructorId === sel.instructorId), [data.instructors, sel.instructorId]);
 
   const isAtlitPackage = isAtlitType(selectedPackage?.type);
-  const atlitCount = isAtlitPackage ? (selectedPackage?.sessionCount || 4) : 0;
+  const atlitCount = isAtlitPackage ? 2 : 0;
 
   useEffect(() => {
     if (!isAtlitPackage) return;
@@ -113,13 +115,18 @@ export function useMuridForm(
     }
   }, [isAtlitPackage, atlitCount]);
 
-  // Sinkronkan pertemuan ke-1 Atlit ke firstMeetDate & sessionName untuk pencarian pelatih
+  // Sinkronkan pertemuan ke-1 Atlit ke firstMeetDate & sessionName serta reset pelatih saat slot 2 berubah
   useEffect(() => {
     if (!isAtlitPackage) return;
     const first = sel.flexibleSchedules[0];
     if (first?.date && first.date !== sel.firstMeetDate) sel.onSelectFirstMeetDate(first.date);
     if (first?.sessionName && first.sessionName !== sel.sessionName) sel.setSessionName(first.sessionName);
   }, [isAtlitPackage, sel.flexibleSchedules]);
+
+  useEffect(() => {
+    if (!isAtlitPackage) return;
+    sel.setInstructorId('');
+  }, [isAtlitPackage, sel.flexibleSchedules[1]?.date, sel.flexibleSchedules[1]?.sessionName]);
 
   const isRenewal = currentUser?.role === 'STUDENT';
   const coursePrice = selectedPackage?.price ?? selectedLocation?.regularPrice ?? 0;

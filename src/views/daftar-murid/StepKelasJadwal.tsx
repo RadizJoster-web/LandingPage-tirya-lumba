@@ -81,7 +81,18 @@ export const StepKelasJadwal: React.FC<MuridStep2Props> = ({
       )}
 
       <CoachSelector
-        sessionReady={Boolean(locationId && firstMeetDate && sessionName)}
+        sessionReady={
+          isAtlitPackage
+            ? Boolean(
+                locationId &&
+                flexibleSchedules[0]?.date &&
+                flexibleSchedules[0]?.sessionName &&
+                flexibleSchedules[1]?.date &&
+                flexibleSchedules[1]?.sessionName &&
+                flexibleSchedules[0].date !== flexibleSchedules[1].date,
+              )
+            : Boolean(locationId && firstMeetDate && sessionName)
+        }
         availableCoaches={instructors}
         isLoading={instructorLoading}
         coachId={instructorId}

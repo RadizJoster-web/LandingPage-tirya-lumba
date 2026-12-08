@@ -3,6 +3,7 @@ import { toErrorMessage } from '@/lib/http';
 import { UseMuridFormReturn } from '../useMuridForm';
 import { buildStudentPayload, createStudentSnapshot } from '../registrationHelper';
 import { uploadStudentPhoto, uploadPaymentProof, submitStudent } from './api';
+import { getNextMondayLocalStr, getWeekBoundsStr } from './sessionTimeHelper';
 import { RegistrationSnapshot } from '@/types';
 
 const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024;
@@ -18,13 +19,7 @@ interface UseMuridSubmitParams {
 }
 
 export function useMuridSubmit({
-  form,
-  photoUrl,
-  setPhotoUrl,
-  paymentProofUrl,
-  setPaymentProofUrl,
-  persistRegistration,
-  refreshRegistration,
+  form, photoUrl, setPhotoUrl, paymentProofUrl, setPaymentProofUrl, persistRegistration, refreshRegistration,
 }: UseMuridSubmitParams) {
   const router = useRouter();
 
@@ -73,13 +68,22 @@ export function useMuridSubmit({
     if (form.isAtlitPackage) {
       const slots = form.flexibleSchedules;
       const incomplete = slots.findIndex((s) => !s.date || !s.sessionName);
-      if (slots.length === 0 || incomplete !== -1) {
-        form.setErrorMsg(`Mohon lengkapi tanggal & sesi untuk Pertemuan ${incomplete + 1}.`);
+      if (slots.length !== 2 || incomplete !== -1) {
+        form.setErrorMsg(`Mohon lengkapi tanggal & sesi untuk Pertemuan ${incomplete === -1 ? 2 : incomplete + 1}.`);
         return;
       }
-      const uniqueKeys = new Set(slots.map((s) => `${s.date}|${s.sessionName}`));
-      if (uniqueKeys.size !== slots.length) {
-        form.setErrorMsg('Jadwal antar pertemuan tidak boleh memiliki tanggal & sesi yang sama.');
+      const nextMonday = getNextMondayLocalStr();
+      if (slots[0].date < nextMonday || slots[1].date < nextMonday) {
+        form.setErrorMsg('Jadwal Kelas Atlit tidak boleh di minggu ini, minimal dimulai minggu depan.');
+        return;
+      }
+      if (slots[0].date === slots[1].date) {
+        form.setErrorMsg('Pertemuan 1 dan Pertemuan 2 harus pada 2 tanggal berbeda dalam minggu yang sama.');
+        return;
+      }
+      const { weekStart, weekEnd } = getWeekBoundsStr(slots[0].date);
+      if (slots[1].date < weekStart || slots[1].date > weekEnd) {
+        form.setErrorMsg('Pertemuan 1 dan Pertemuan 2 harus berada dalam 1 minggu yang sama (Senin–Minggu).');
         return;
       }
     }
@@ -137,9 +141,5 @@ export function useMuridSubmit({
     }
   };
 
-  return {
-    handleNextStep1,
-    handleNextStep2,
-    handleSubmit,
-  };
+  return { handleNextStep1, handleNextStep2, handleSubmit };
 }

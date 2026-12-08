@@ -10,6 +10,8 @@ interface UseMuridDataParams {
   locationId: string;
   firstMeetDate: string;
   sessionName: string;
+  secondMeetDate?: string;
+  secondSessionName?: string;
   packageId?: string;
   onError?: (msg: string) => void;
 }
@@ -18,6 +20,8 @@ export function useMuridData({
   locationId,
   firstMeetDate,
   sessionName,
+  secondMeetDate,
+  secondSessionName,
   packageId,
   onError,
 }: UseMuridDataParams) {
@@ -26,19 +30,11 @@ export function useMuridData({
   const [packages, setPackages] = useState<LessonPackage[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
-  const [sessionState, setSessionState] = useState<{
-    key: string;
-    rows: SessionSlot[];
-  } | null>(null);
-  const [instructorState, setInstructorState] = useState<{
-    key: string;
-    rows: AvailableInstructor[];
-  } | null>(null);
+  const [sessionState, setSessionState] = useState<{ key: string; rows: SessionSlot[] } | null>(null);
+  const [instructorState, setInstructorState] = useState<{ key: string; rows: AvailableInstructor[] } | null>(null);
 
   const onErrorRef = useRef(onError);
-  useEffect(() => {
-    onErrorRef.current = onError;
-  });
+  useEffect(() => { onErrorRef.current = onError; });
 
   useEffect(() => {
     let active = true;
@@ -49,29 +45,28 @@ export function useMuridData({
         setLocations(data.locations);
         setPackages(data.packages);
       })
-      .catch((err) => {
-        if (active) onErrorRef.current?.(toErrorMessage(err));
-      })
-      .finally(() => {
-        if (active) setIsLoadingData(false);
-      });
-    return () => {
-      active = false;
-    };
+      .catch((err) => { if (active) onErrorRef.current?.(toErrorMessage(err)); })
+      .finally(() => { if (active) setIsLoadingData(false); });
+    return () => { active = false; };
   }, []);
 
   const dayOfWeek = dayNameFromDate(firstMeetDate);
-  const sessionKey =
-    locationId && dayOfWeek ? `${locationId}|${dayOfWeek}` : '';
+  const secondDayOfWeek = secondMeetDate ? dayNameFromDate(secondMeetDate) : '';
+  const sessionKey = locationId && dayOfWeek ? `${locationId}|${dayOfWeek}` : '';
 
   const selectedPkg = packages.find((p) => p.id === packageId);
-  const packageType =
-    selectedPkg?.type === 'Privat' ? 'PRIVAT' : selectedPkg ? 'REGULER' : undefined;
+  const normType = (selectedPkg?.type ?? '').trim().toLowerCase();
+  const isAtlitPkg = normType.includes('atlit') || normType.includes('prestasi');
+  const packageType: 'REGULER' | 'PRIVAT' | 'ATLIT' | undefined =
+    normType.includes('privat') ? 'PRIVAT' : isAtlitPkg ? 'ATLIT' : selectedPkg ? 'REGULER' : undefined;
 
-  const instructorKey =
-    sessionKey && sessionName
-      ? `${sessionKey}|${sessionName}|${packageType ?? ''}`
-      : '';
+  const instructorKey = isAtlitPkg
+    ? (sessionKey && sessionName && secondDayOfWeek && secondSessionName
+        ? `${sessionKey}|${sessionName}|${secondDayOfWeek}|${secondSessionName}|${packageType ?? ''}`
+        : '')
+    : (sessionKey && sessionName
+        ? `${sessionKey}|${sessionName}|||${packageType ?? ''}`
+        : '');
 
   useEffect(() => {
     if (!sessionKey) return;
@@ -101,11 +96,18 @@ export function useMuridData({
 
   useEffect(() => {
     if (!instructorKey) return;
-    const [locId, day, sName] = instructorKey.split('|');
+    const [locId, day, sName, day2, sName2] = instructorKey.split('|');
+    const query = {
+      locationId: locId,
+      dayOfWeek: day,
+      sessionName: sName,
+      ...(day2 && sName2 ? { secondDayOfWeek: day2, secondSessionName: sName2 } : {}),
+      packageType,
+    };
     let active = true;
     const run = async () => {
       try {
-        const rows = await fetchInstructors({ locationId: locId, dayOfWeek: day, sessionName: sName, packageType });
+        const rows = await fetchInstructors(query);
         if (active) {
           onErrorRef.current?.('');
           setInstructorState({ key: instructorKey, rows });
@@ -114,7 +116,7 @@ export function useMuridData({
         await new Promise((r) => setTimeout(r, 600));
         if (!active) return;
         try {
-          const retryRows = await fetchInstructors({ locationId: locId, dayOfWeek: day, sessionName: sName, packageType });
+          const retryRows = await fetchInstructors(query);
           if (active) {
             onErrorRef.current?.('');
             setInstructorState({ key: instructorKey, rows: retryRows });
@@ -132,15 +134,10 @@ export function useMuridData({
   }, [instructorKey, packageType]);
 
   return {
-    areas,
-    locations,
-    packages,
-    isLoadingData,
+    areas, locations, packages, isLoadingData,
     sessions: sessionState?.key === sessionKey ? sessionState.rows : [],
     sessionLoading: Boolean(sessionKey) && sessionState?.key !== sessionKey,
-    instructors:
-      instructorState?.key === instructorKey ? instructorState.rows : [],
-    instructorLoading:
-      Boolean(instructorKey) && instructorState?.key !== instructorKey,
+    instructors: instructorState?.key === instructorKey ? instructorState.rows : [],
+    instructorLoading: Boolean(instructorKey) && instructorState?.key !== instructorKey,
   };
 }
