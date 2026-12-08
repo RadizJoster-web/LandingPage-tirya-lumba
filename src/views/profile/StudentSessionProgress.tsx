@@ -42,14 +42,9 @@ export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
             </p>
           </>
         ) : isAtlit ? (
-          <>
-            <span className="font-heading font-extrabold text-lg sm:text-xl text-[#0077B6] dark:text-[#00B4D8] block">
-              Program Bulanan Aktif
-            </span>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Jadwal rutin 2×/minggu selama 1 bulan (tanpa sistem kuota sesi).
-            </p>
-          </>
+          <span className="font-heading font-extrabold text-lg sm:text-xl text-[#0077B6] dark:text-[#00B4D8] block">
+            Program Bulanan Aktif
+          </span>
         ) : (
           <>
             <div className="flex items-baseline gap-1.5">
