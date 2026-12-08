@@ -65,15 +65,12 @@ export const CoachCard: React.FC<CoachCardProps> = ({
           <div className="mt-1 flex items-center gap-1.5">
             <span
               className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                remaining > 0
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
-                  : 'bg-rose-50 text-rose-700 border border-rose-200/60'
+                isFull
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200/60'
+                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
               }`}
             >
-              {remaining > 0 ? `Sisa ${remaining} slot` : 'Penuh'}
-            </span>
-            <span className="text-[10px] text-slate-400">
-              ({currentCount}/{maxCap})
+              {isFull ? 'Penuh' : `Total murid: ${currentCount}`}
             </span>
           </div>
         </div>
