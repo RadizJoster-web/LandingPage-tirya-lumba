@@ -7,7 +7,7 @@ const PAYMENT_OPTIONS: Array<{
   label: string;
   icon: React.ReactNode;
 }> = [
-  { method: 'QRIS', label: 'QRIS Digital', icon: <QrCode className="w-4 h-4" /> },
+  { method: 'QRIS', label: 'Uang Digital / QRIS', icon: <QrCode className="w-4 h-4" /> },
   { method: 'Transfer Bank', label: 'Transfer Bank', icon: <CreditCard className="w-4 h-4" /> },
   { method: 'Cash', label: 'Tunai di Kolam', icon: <Banknote className="w-4 h-4" /> },
 ];
