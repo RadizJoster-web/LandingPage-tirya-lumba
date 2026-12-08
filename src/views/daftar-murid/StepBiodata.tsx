@@ -30,6 +30,9 @@ export const StepBiodata: React.FC<MuridStep1Props> = ({
   onPhotoChange,
   onSubmit,
 }) => {
+  const today = new Date();
+  const maxBirthDate = `${today.getFullYear() - 4}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
   return (
     <form onSubmit={onSubmit} className="space-y-5 animate-fade-in">
       <Input
@@ -51,6 +54,7 @@ export const StepBiodata: React.FC<MuridStep1Props> = ({
         <Input
           label="Tanggal Lahir *"
           type="date"
+          max={maxBirthDate}
           value={birthDate}
           onChange={(e) => setBirthDate(e.target.value)}
           required

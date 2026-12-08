@@ -13,15 +13,25 @@ export const GenderAndAgeInput: React.FC<GenderAndAgeInputProps> = ({
   gender,
   setGender,
 }) => {
+  const underMinAge = Boolean(birthDate && currentAge < 4);
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
       <div>
         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
           Usia Saat Ini
         </label>
-        <div className="w-full px-3.5 py-2.5 bg-slate-50 text-slate-700 text-sm border border-gray-200 rounded-lg font-medium flex items-center justify-between dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300">
+        <div
+          className={`w-full px-3.5 py-2.5 text-sm border rounded-lg font-medium flex items-center justify-between ${
+            underMinAge
+              ? 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-800'
+              : 'bg-slate-50 text-slate-700 border-gray-200 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300'
+          }`}
+        >
           <span>{birthDate ? `${currentAge} Tahun` : '—'}</span>
-          <span className="text-[11px] text-slate-400">Otomatis dihitung</span>
+          <span className={`text-[11px] ${underMinAge ? 'text-rose-600 font-semibold' : 'text-slate-400'}`}>
+            {underMinAge ? 'Minimal 4 tahun' : 'Otomatis dihitung'}
+          </span>
         </div>
       </div>
 

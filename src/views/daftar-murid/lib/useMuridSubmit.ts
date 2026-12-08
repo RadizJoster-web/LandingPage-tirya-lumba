@@ -32,6 +32,11 @@ export function useMuridSubmit({
       return;
     }
 
+    if (form.currentAge < 4) {
+      form.setErrorMsg('Usia minimal pendaftaran murid adalah 4 tahun (sudah dapat berbicara dan diajak komunikasi).');
+      return;
+    }
+
     const hasPhoto = Boolean(form.photoFile || photoUrl);
     if (!hasPhoto) {
       form.setErrorMsg('Silakan unggah pas foto profil 4x6 murid terlebih dahulu.');
