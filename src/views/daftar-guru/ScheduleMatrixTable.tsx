@@ -112,7 +112,9 @@ export const ScheduleMatrixTable: React.FC<ScheduleMatrixTableProps> = ({
                                 title={isLocked ? 'Slot terkunci: terdapat murid aktif' : `${pool.name} ${day} ${sessionName}`}
                                 className={`w-full h-8 rounded-lg text-[11px] font-bold transition-all duration-200 flex items-center justify-center gap-1 border ${
                                   isLocked
-                                    ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
+                                    ? isSelected
+                                      ? 'bg-[#0077B6] border-[#0077B6] text-white opacity-85 cursor-not-allowed'
+                                      : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
                                     : isSelected
                                       ? 'bg-[#00B4D8] border-[#00B4D8] text-white shadow-xs'
                                       : 'bg-white border-slate-200 text-slate-600 hover:border-[#00B4D8] hover:text-[#0077B6] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'

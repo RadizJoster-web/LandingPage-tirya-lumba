@@ -25,12 +25,18 @@ export function useRescheduleData() {
         setAreas(master.areas);
         setLocations(master.locations);
         setRescheduleData(statusRes);
-        if (statusRes.currentLocationIds?.length > 0) {
-          setSelectedLocationIds(statusRes.currentLocationIds);
-        }
-        if (statusRes.currentSlots?.length > 0) {
-          setSelectedSlots(statusRes.currentSlots);
-        }
+        const locIds = statusRes.currentLocationIds?.length
+          ? statusRes.currentLocationIds
+          : Array.from(new Set((statusRes.schedules ?? []).map((s) => s.locationId).filter(Boolean)));
+        const slots = statusRes.currentSlots?.length
+          ? statusRes.currentSlots
+          : Array.from(
+              new Set(
+                (statusRes.schedules ?? []).map((s) => `${s.locationId}|${s.dayOfWeek}|${s.sessionName}`),
+              ),
+            );
+        if (locIds.length > 0) setSelectedLocationIds(locIds);
+        if (slots.length > 0) setSelectedSlots(slots);
       })
       .catch((err) => {
         if (active) setErrorMsg(toErrorMessage(err));
