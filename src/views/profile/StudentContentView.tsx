@@ -6,7 +6,6 @@ import { StudentSessionProgress } from './StudentSessionProgress';
 import { StudentCoachPanel } from './StudentCoachPanel';
 import { StudentAttendanceHistoryCard } from './StudentAttendanceHistoryCard';
 import { StudentPersonalDataCard } from './StudentPersonalDataCard';
-import { AtlitScheduleGrid } from './AtlitScheduleGrid';
 
 interface StudentContentViewProps {
   snapshot: StudentRegistrationSnapshot;
@@ -16,8 +15,6 @@ interface StudentContentViewProps {
 export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot, email }) => {
   const isApproved = snapshot.status === 'APPROVED';
   const activeSessions = snapshot.activeSessions ?? 0;
-  const normPkg = (snapshot.packageType ?? '').trim().toLowerCase();
-  const isAtlit = normPkg.includes('atlit') || normPkg.includes('prestasi') || Boolean(snapshot.flexibleSchedules?.length);
   const timeStr = snapshot.timeRange || getSessionTime(snapshot.firstMeetSession, snapshot.startTime, snapshot.endTime);
   const dateStr = snapshot.firstMeetDate || '';
   const formattedDate = dateStr ? formatDateId(dateStr) : '';
@@ -39,12 +36,11 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
           Program Kursus
         </h2>
 
-        {/* Ringkasan Sesi / Program Bulanan */}
+        {/* Ringkasan Sesi */}
         <StudentSessionProgress
           activeSessions={activeSessions}
           totalSessions={snapshot.packageSessionCount ?? 4}
           status={snapshot.status}
-          isAtlit={isAtlit}
         />
 
         {/* Rincian Label-Nilai */}
@@ -66,7 +62,7 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
                 </span>
               </div>
             )}
-            {hasSession && !snapshot.flexibleSchedules?.length && (
+            {hasSession && (
               <div>
                 <span className="block text-[11px] font-medium text-slate-400">
                   Jadwal &amp; Hari Latihan
@@ -90,12 +86,6 @@ export const StudentContentView: React.FC<StudentContentViewProps> = ({ snapshot
                   {snapshot.locationLabel}
                 </span>
               </div>
-            )}
-            {Boolean(snapshot.flexibleSchedules?.length) && (
-              <AtlitScheduleGrid
-                locationId={snapshot.locationId}
-                schedules={snapshot.flexibleSchedules!}
-              />
             )}
           </div>
         )}

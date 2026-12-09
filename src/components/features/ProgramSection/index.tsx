@@ -14,8 +14,6 @@ interface ProgramSectionProps {
 const TYPE_ORDER: Record<string, number> = {
   Reguler: 1,
   Privat: 2,
-  Atlit: 3,
-  Ektrakurikuler: 4,
 };
 
 const AGE_ORDER: Record<string, number> = { ALL: 1, ANAK: 2, DEWASA: 3 };

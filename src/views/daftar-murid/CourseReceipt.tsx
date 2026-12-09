@@ -1,5 +1,4 @@
 import React from 'react';
-import { FlexibleScheduleSlot } from '@/types';
 import { formatDateId, formatRupiah } from '@/lib/utils';
 import { Badge } from '@/components/ui/Badge';
 import { Receipt } from 'lucide-react';
@@ -12,7 +11,6 @@ interface CourseReceiptProps {
   firstMeetDate: string;
   sessionName: string;
   sessionTimeLabel?: string;
-  flexibleSchedules?: FlexibleScheduleSlot[];
   packagePrice: number;
   registrationFee: number;
   isRenewal: boolean;
@@ -20,11 +18,10 @@ interface CourseReceiptProps {
 
 export const CourseReceipt: React.FC<CourseReceiptProps> = ({
   name, locationName, packageType, instructorName,
-  firstMeetDate, sessionName, sessionTimeLabel, flexibleSchedules,
+  firstMeetDate, sessionName, sessionTimeLabel,
   packagePrice, registrationFee, isRenewal,
 }) => {
   const totalPayment = (packagePrice || 0) + (registrationFee || 0);
-  const hasFlexible = Boolean(flexibleSchedules && flexibleSchedules.length > 0);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-md shadow-blue-950/5 p-6 space-y-4 dark:bg-slate-900 dark:border-slate-800">
@@ -58,29 +55,13 @@ export const CourseReceipt: React.FC<CourseReceiptProps> = ({
           <span className="text-slate-500">Pelatih Renang</span>
           <span className="font-semibold text-[#1D3557] text-right dark:text-slate-200">{instructorName || '–'}</span>
         </div>
-        {hasFlexible ? (
-          <div className="pt-1 space-y-1">
-            <span className="text-slate-500 block">Jadwal Pertemuan (2×/Minggu · 1 Bulan)</span>
-            <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5 space-y-1 text-xs">
-              {flexibleSchedules!.map((s, i) => (
-                <div key={`${s.date}-${s.sessionName}-${i}`} className="flex justify-between gap-2">
-                  <span className="text-slate-500">Pertemuan {i + 1}</span>
-                  <span className="font-semibold text-[#1D3557] dark:text-slate-200">
-                    {formatDateId(s.date)} • {s.sessionName}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="flex justify-between gap-4">
-            <span className="text-slate-500">Pertemuan Pertama</span>
-            <span className="font-semibold text-[#1D3557] text-right dark:text-slate-200">
-              {firstMeetDate ? formatDateId(firstMeetDate) : '–'}
-              {sessionName ? ` • ${sessionName}${sessionTimeLabel ? ` (${sessionTimeLabel})` : ''}` : ''}
-            </span>
-          </div>
-        )}
+        <div className="flex justify-between gap-4">
+          <span className="text-slate-500">Pertemuan Pertama</span>
+          <span className="font-semibold text-[#1D3557] text-right dark:text-slate-200">
+            {firstMeetDate ? formatDateId(firstMeetDate) : '–'}
+            {sessionName ? ` • ${sessionName}${sessionTimeLabel ? ` (${sessionTimeLabel})` : ''}` : ''}
+          </span>
+        </div>
       </div>
 
       <div className="border-t border-dashed border-slate-200 dark:border-slate-800 pt-3 space-y-1.5 text-xs sm:text-sm">

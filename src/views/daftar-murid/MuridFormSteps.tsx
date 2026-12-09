@@ -82,9 +82,6 @@ export const MuridFormSteps: React.FC<MuridFormStepsProps> = ({
           locationPackages={form.locationPackages}
           packageId={form.packageId}
           setPackageId={form.setPackageId}
-          isAtlitPackage={form.isAtlitPackage}
-          flexibleSchedules={form.flexibleSchedules}
-          setFlexibleSchedules={form.setFlexibleSchedules}
           firstMeetDate={form.firstMeetDate}
           setFirstMeetDate={form.setFirstMeetDate}
           sessions={sessions}
@@ -113,7 +110,6 @@ export const MuridFormSteps: React.FC<MuridFormStepsProps> = ({
             const matched = sessions.find((s) => s.sessionName === form.sessionName);
             return matched ? `${matched.startTime}–${matched.endTime} WIB` : undefined;
           })()}
-          flexibleSchedules={form.isAtlitPackage ? form.flexibleSchedules : undefined}
           packagePrice={form.coursePrice}
           registrationFee={form.registrationFee}
           isRenewal={form.isRenewal}

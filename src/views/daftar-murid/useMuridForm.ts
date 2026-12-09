@@ -8,11 +8,6 @@ import { saveDraft, loadDraft, clearDraft } from '@/lib/draftStorage';
 
 export const MURID_DRAFT_KEY = 'tl_draft_murid';
 
-export const isAtlitType = (type?: string) => {
-  const t = (type ?? '').trim().toLowerCase();
-  return t.includes('atlit') || t.includes('prestasi');
-};
-
 export function useMuridForm(
   userEmail: string,
   initialSnapshot?: StudentRegistrationSnapshot | null,
@@ -43,7 +38,6 @@ export function useMuridForm(
     if (d.packageId) sel.setPackageId(d.packageId);
     if (d.firstMeetDate) sel.setFirstMeetDate(d.firstMeetDate);
     if (d.sessionName) sel.setSessionName(d.sessionName);
-    if (Array.isArray(d.flexibleSchedules)) sel.setFlexibleSchedules(d.flexibleSchedules);
     if (d.instructorId) sel.setInstructorId(d.instructorId);
     if (d.paymentMethod) sel.setPaymentMethod(d.paymentMethod);
   }, [userEmail]);
@@ -58,8 +52,7 @@ export function useMuridForm(
         schoolOrOffice: bio.schoolOrOffice, shirtSize: bio.shirtSize,
         areaId: sel.areaId, locationId: sel.locationId, packageId: sel.packageId,
         firstMeetDate: sel.firstMeetDate, sessionName: sel.sessionName,
-        flexibleSchedules: sel.flexibleSchedules, instructorId: sel.instructorId,
-        paymentMethod: sel.paymentMethod, ...extra,
+        instructorId: sel.instructorId, paymentMethod: sel.paymentMethod, ...extra,
       },
       userEmail,
     );
@@ -69,8 +62,6 @@ export function useMuridForm(
     locationId: sel.locationId,
     firstMeetDate: sel.firstMeetDate,
     sessionName: sel.sessionName,
-    secondMeetDate: sel.flexibleSchedules[1]?.date ?? '',
-    secondSessionName: sel.flexibleSchedules[1]?.sessionName ?? '',
     packageId: sel.packageId,
     onError: setErrorMsg,
   });
@@ -89,7 +80,9 @@ export function useMuridForm(
   );
 
   const locationPackages = useMemo(() => {
-    const byLoc = data.packages.filter((pkg) => (pkg.locationId ?? pkg.location?.id) === sel.locationId);
+    const byLoc = data.packages.filter(
+      (pkg) => (pkg.locationId ?? pkg.location?.id) === sel.locationId && (pkg.type === 'Reguler' || pkg.type === 'Privat'),
+    );
     if (!bio.birthDate) return byLoc;
     return byLoc.filter((pkg) => {
       const cat = (pkg.ageCategory ?? 'ALL').toUpperCase();
@@ -103,31 +96,6 @@ export function useMuridForm(
   const selectedPackage = useMemo(() => data.packages.find((p) => p.id === sel.packageId), [data.packages, sel.packageId]);
   const selectedInstructor = useMemo(() => data.instructors.find((i) => i.instructorId === sel.instructorId), [data.instructors, sel.instructorId]);
 
-  const isAtlitPackage = isAtlitType(selectedPackage?.type);
-  const atlitCount = isAtlitPackage ? 2 : 0;
-
-  useEffect(() => {
-    if (!isAtlitPackage) return;
-    if (sel.flexibleSchedules.length !== atlitCount) {
-      sel.setFlexibleSchedules(
-        Array.from({ length: atlitCount }, (_, idx) => sel.flexibleSchedules[idx] ?? { date: '', sessionName: '' }),
-      );
-    }
-  }, [isAtlitPackage, atlitCount]);
-
-  // Sinkronkan pertemuan ke-1 Atlit ke firstMeetDate & sessionName serta reset pelatih saat slot 2 berubah
-  useEffect(() => {
-    if (!isAtlitPackage) return;
-    const first = sel.flexibleSchedules[0];
-    if (first?.date && first.date !== sel.firstMeetDate) sel.onSelectFirstMeetDate(first.date);
-    if (first?.sessionName && first.sessionName !== sel.sessionName) sel.setSessionName(first.sessionName);
-  }, [isAtlitPackage, sel.flexibleSchedules]);
-
-  useEffect(() => {
-    if (!isAtlitPackage) return;
-    sel.setInstructorId('');
-  }, [isAtlitPackage, sel.flexibleSchedules[1]?.date, sel.flexibleSchedules[1]?.sessionName]);
-
   const isRenewal = currentUser?.role === 'STUDENT';
   const coursePrice = selectedPackage?.price ?? selectedLocation?.regularPrice ?? 0;
   const registrationFee = coursePrice > 0 && !isRenewal ? (selectedPackage?.registrationFee ?? 100000) : 0;
@@ -140,7 +108,7 @@ export function useMuridForm(
     isLoadingData: data.isLoadingData, sessions: data.sessions,
     sessionLoading: data.sessionLoading, instructors: data.instructors,
     instructorLoading: data.instructorLoading, areaLocations, locationPackages,
-    selectedLocation, selectedPackage, selectedInstructor, isAtlitPackage,
+    selectedLocation, selectedPackage, selectedInstructor,
     isRenewal, coursePrice, registrationFee, grandTotal, persistDraft,
     clearDraft: () => clearDraft(MURID_DRAFT_KEY, userEmail),
   };

@@ -26,7 +26,7 @@ export const MuridPortalCard: React.FC = () => {
         </h2>
 
         <p className="text-sm text-slate-500 leading-relaxed mb-6">
-          Ikuti kelas kursus renang terstruktur bersama pelatih resmi. Pilihan paket Reguler, Privat, dan Prestasi di kolam mitra terdekat.
+          Ikuti kelas kursus renang terstruktur bersama pelatih resmi. Pilihan paket Reguler dan Privat di kolam mitra terdekat.
         </p>
 
         {/* Clean > typographic list items */}

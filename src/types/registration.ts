@@ -1,11 +1,6 @@
 // Tipe data payload dan snapshot pendaftaran murid & instruktur.
 import { Gender, PaymentMethodApi, ShirtSize } from './models';
 
-export interface FlexibleScheduleSlot {
-  date: string;
-  sessionName: string;
-}
-
 export interface StudentRegistrationPayload {
   profilePictureUrl: string;
   fullName: string;
@@ -21,7 +16,6 @@ export interface StudentRegistrationPayload {
   packageId: string;
   firstMeetDate: string;
   firstMeetSession: string;
-  flexibleSchedules?: FlexibleScheduleSlot[];
   instructorId: string;
   paymentMethod: PaymentMethodApi;
   paymentProofUrl: string;

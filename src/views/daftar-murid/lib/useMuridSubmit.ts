@@ -3,7 +3,6 @@ import { toErrorMessage } from '@/lib/http';
 import { UseMuridFormReturn } from '../useMuridForm';
 import { buildStudentPayload, createStudentSnapshot } from '../registrationHelper';
 import { uploadStudentPhoto, uploadPaymentProof, submitStudent } from './api';
-import { getNextMondayLocalStr, getWeekBoundsStr } from './sessionTimeHelper';
 import { RegistrationSnapshot } from '@/types';
 
 const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024;
@@ -69,29 +68,6 @@ export function useMuridSubmit({
   const handleNextStep2 = (e: React.FormEvent) => {
     e.preventDefault();
     form.setErrorMsg('');
-
-    if (form.isAtlitPackage) {
-      const slots = form.flexibleSchedules;
-      const incomplete = slots.findIndex((s) => !s.date || !s.sessionName);
-      if (slots.length !== 2 || incomplete !== -1) {
-        form.setErrorMsg(`Mohon lengkapi tanggal & sesi untuk Pertemuan ${incomplete === -1 ? 2 : incomplete + 1}.`);
-        return;
-      }
-      const nextMonday = getNextMondayLocalStr();
-      if (slots[0].date < nextMonday || slots[1].date < nextMonday) {
-        form.setErrorMsg('Jadwal Kelas Atlit tidak boleh di minggu ini, minimal dimulai minggu depan.');
-        return;
-      }
-      if (slots[0].date === slots[1].date && slots[0].sessionName === slots[1].sessionName) {
-        form.setErrorMsg('Jika memilih tanggal yang sama, sesi Pertemuan 1 dan Pertemuan 2 harus berbeda.');
-        return;
-      }
-      const { weekStart, weekEnd } = getWeekBoundsStr(slots[0].date);
-      if (slots[1].date < weekStart || slots[1].date > weekEnd) {
-        form.setErrorMsg('Pertemuan 1 dan Pertemuan 2 harus berada dalam 1 minggu yang sama (Senin–Minggu).');
-        return;
-      }
-    }
 
     if (!form.locationId || !form.packageId || !form.firstMeetDate || !form.sessionName || !form.instructorId) {
       form.setErrorMsg('Pastikan kolam renang, paket, tanggal mulai, jam sesi, dan pelatih sudah dipilih.');

@@ -10,7 +10,7 @@ export const WhyUsHeader: React.FC = () => {
         Mengapa Memilih PT Tirya Lumba?
       </h2>
       <p className="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed dark:text-slate-300">
-        Pencapaian riil berbasis data operasional yang membuktikan dedikasi kami dalam membimbing generasi perenang yang mandiri, percaya diri, dan berprestasi.
+        Pencapaian riil berbasis data operasional yang membuktikan dedikasi kami dalam membimbing generasi perenang yang mandiri, percaya diri, dan terlatih.
       </p>
     </div>
   );

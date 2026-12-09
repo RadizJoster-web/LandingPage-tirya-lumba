@@ -4,14 +4,12 @@ interface StudentSessionProgressProps {
   activeSessions: number;
   totalSessions?: number;
   status?: string;
-  isAtlit?: boolean;
 }
 
 export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
   activeSessions,
   totalSessions = 4,
   status = 'APPROVED',
-  isAtlit = false,
 }) => {
   const safeTotal = Math.max(totalSessions, 1);
   const safeActive = Math.max(0, Math.min(activeSessions, safeTotal));
@@ -27,9 +25,7 @@ export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
               Menunggu Verifikasi Admin
             </span>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              {isAtlit
-                ? 'Program bulanan Kelas Atlit (2×/minggu) akan aktif setelah pendaftaran disetujui.'
-                : `Kuota ${safeTotal} pertemuan akan aktif setelah pendaftaran disetujui.`}
+              Kuota {safeTotal} pertemuan akan aktif setelah pendaftaran disetujui.
             </p>
           </>
         ) : isRejected ? (
@@ -38,13 +34,9 @@ export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
               Pendaftaran Ditolak
             </span>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Perbaiki data pendaftaran Anda dan ajukan ulang untuk mengaktifkan program.
+              Perbaiki data pendaftaran Anda dan ajukan ulang untuk mengaktifkan sesi.
             </p>
           </>
-        ) : isAtlit ? (
-          <span className="font-heading font-extrabold text-lg sm:text-xl text-[#0077B6] dark:text-[#00B4D8] block">
-            Program Bulanan Aktif
-          </span>
         ) : (
           <>
             <div className="flex items-baseline gap-1.5">
@@ -62,7 +54,7 @@ export const StudentSessionProgress: React.FC<StudentSessionProgressProps> = ({
         )}
       </div>
 
-      {!isPending && !isRejected && !isAtlit && (
+      {!isPending && !isRejected && (
         <div className="flex items-center gap-1.5 shrink-0" aria-label={`Sisa ${safeActive} dari ${safeTotal} sesi`}>
           {Array.from({ length: safeTotal }).map((_, idx) => {
             const isRemaining = idx < safeActive;

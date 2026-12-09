@@ -44,16 +44,12 @@ export async function fetchInstructors(p: {
   locationId: string;
   dayOfWeek: string;
   sessionName: string;
-  secondDayOfWeek?: string;
-  secondSessionName?: string;
-  packageType?: 'REGULER' | 'PRIVAT' | 'ATLIT';
+  packageType?: 'REGULER' | 'PRIVAT';
 }) {
   const q = new URLSearchParams({
     locationId: p.locationId,
     dayOfWeek: p.dayOfWeek,
     sessionName: p.sessionName,
-    ...(p.secondDayOfWeek ? { secondDayOfWeek: p.secondDayOfWeek } : {}),
-    ...(p.secondSessionName ? { secondSessionName: p.secondSessionName } : {}),
     ...(p.packageType ? { packageType: p.packageType } : {}),
   });
   // Tier 2: Real-time high-contention data (Wajib no-store)
