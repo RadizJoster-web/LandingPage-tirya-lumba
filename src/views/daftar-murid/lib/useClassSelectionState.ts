@@ -10,8 +10,21 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
   const [instructorId, setInstructorId] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Transfer Bank');
+  const [paymentMethod, setPaymentMethodState] = useState<PaymentMethod>('Transfer Bank');
+  const [paymentChannelId, setPaymentChannelId] = useState('');
+  const [paymentChannelName, setPaymentChannelName] = useState('');
   const [paymentProofFile, setPaymentProofFile] = useState<File | null>(null);
+
+  const setPaymentMethod = (method: PaymentMethod) => {
+    setPaymentMethodState(method);
+    setPaymentChannelId('');
+    setPaymentChannelName('');
+  };
+
+  const onSelectPaymentChannel = (id: string, name: string) => {
+    setPaymentChannelId(id);
+    setPaymentChannelName(name);
+  };
 
   const onSelectArea = (id: string) => {
     setAreaId(id);
@@ -76,6 +89,11 @@ export function useClassSelectionState(setErrorMsg: (msg: string) => void) {
     setPhotoFile,
     paymentMethod,
     setPaymentMethod,
+    paymentChannelId,
+    setPaymentChannelId,
+    paymentChannelName,
+    setPaymentChannelName,
+    onSelectPaymentChannel,
     paymentProofFile,
     setPaymentProofFile,
   };

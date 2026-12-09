@@ -82,6 +82,11 @@ export function useMuridSubmit({
     e.preventDefault();
     form.setErrorMsg('');
 
+    if (form.paymentMethod !== 'Cash' && !form.paymentChannelId) {
+      form.setErrorMsg('Silakan pilih media pembayaran terlebih dahulu.');
+      return;
+    }
+
     const hasPaymentProof = Boolean(form.paymentProofFile || paymentProofUrl);
     if (!hasPaymentProof) {
       form.setErrorMsg('Bukti pembayaran wajib diunggah.');

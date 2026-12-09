@@ -20,6 +20,8 @@ export const StepPembayaran: React.FC<MuridStep3Props> = ({
   isRenewal,
   paymentMethod,
   setPaymentMethod,
+  paymentChannelId,
+  onSelectPaymentChannel,
   paymentProofName,
   onPaymentProofChange,
   isSubmitting,
@@ -52,7 +54,11 @@ export const StepPembayaran: React.FC<MuridStep3Props> = ({
         setPaymentMethod={setPaymentMethod}
       />
 
-      <PaymentDetails method={paymentMethod} />
+      <PaymentDetails
+        method={paymentMethod}
+        selectedChannelId={paymentChannelId}
+        onSelectChannel={onSelectPaymentChannel}
+      />
 
       <PaymentProofUploader
         label={needsProofLabel}

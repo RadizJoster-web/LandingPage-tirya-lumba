@@ -73,6 +73,8 @@ export interface MuridStep3Props {
   isRenewal: boolean;
   paymentMethod: PaymentMethod;
   setPaymentMethod: (v: PaymentMethod) => void;
+  paymentChannelId: string;
+  onSelectPaymentChannel: (id: string, name: string) => void;
   paymentProofName: string;
   onPaymentProofChange: (file: File | null) => void;
   isSubmitting: boolean;

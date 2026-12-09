@@ -1,27 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { PaymentMethod } from '@/types';
 import { request } from '@/lib/http';
-import { mediaUrl } from '@/lib/utils';
-import { AlertCircle, Check, Copy, CreditCard, QrCode } from 'lucide-react';
-
-interface PaymentChannelItem {
-  id: string;
-  category: 'DIGITAL' | 'BANK_TRANSFER';
-  name: string;
-  accountNumber?: string | null;
-  accountHolder?: string | null;
-  qrImageUrl?: string | null;
-  instructions?: string | null;
-}
+import { AlertCircle, CreditCard, QrCode } from 'lucide-react';
+import { PaymentChannelCard, PaymentChannelItem } from './PaymentChannelCard';
 
 interface PaymentDetailsProps {
   method: PaymentMethod;
+  selectedChannelId: string;
+  onSelectChannel: (id: string, name: string) => void;
 }
 
-export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ method }) => {
+export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
+  method,
+  selectedChannelId,
+  onSelectChannel,
+}) => {
   const [channels, setChannels] = useState<PaymentChannelItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -32,11 +27,14 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ method }) => {
     return () => { active = false; };
   }, []);
 
-  const handleCopy = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
-  };
+  const targetCategory = method === 'QRIS' ? 'DIGITAL' : 'BANK_TRANSFER';
+  const list = method === 'Cash' ? [] : channels.filter((c) => c.category === targetCategory);
+
+  useEffect(() => {
+    if (!loading && method !== 'Cash' && list.length === 1 && selectedChannelId !== list[0].id) {
+      onSelectChannel(list[0].id, list[0].name);
+    }
+  }, [loading, method, list, selectedChannelId, onSelectChannel]);
 
   if (method === 'Cash') {
     return (
@@ -61,9 +59,6 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ method }) => {
     );
   }
 
-  const targetCategory = method === 'QRIS' ? 'DIGITAL' : 'BANK_TRANSFER';
-  const list = channels.filter((c) => c.category === targetCategory);
-
   if (list.length === 0) {
     return (
       <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200/80 text-xs text-amber-900">
@@ -74,66 +69,42 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ method }) => {
     );
   }
 
+  const selected = list.find((ch) => ch.id === selectedChannelId);
+
   return (
     <div className="p-5 bg-white rounded-2xl border border-slate-200/80 space-y-3.5 dark:bg-slate-900 dark:border-slate-800">
       <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
         {method === 'QRIS' ? <QrCode className="w-4 h-4 text-[#0077B6]" /> : <CreditCard className="w-4 h-4 text-[#0077B6]" />}
-        <span>{method === 'QRIS' ? 'Pilihan Uang Digital / QRIS' : 'Rekening Tujuan Transfer Bank'}</span>
+        <span>{method === 'QRIS' ? 'Pilih Media Uang Digital / QRIS' : 'Pilih Bank Tujuan Transfer'}</span>
       </div>
 
-      <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
         {list.map((ch) => {
-          const qrSrc = ch.qrImageUrl ? mediaUrl(ch.qrImageUrl) : null;
-          const isCopied = copiedId === ch.id;
+          const active = ch.id === selectedChannelId;
           return (
-            <div key={ch.id} className="rounded-xl border border-slate-200/70 bg-slate-50/80 p-4 space-y-3 dark:bg-slate-800/60 dark:border-slate-700/60">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                    {ch.name}
-                  </span>
-                  {ch.accountNumber && (
-                    <p className="font-heading font-extrabold text-base sm:text-lg text-[#0077B6] tracking-wider tabular-nums mt-0.5">
-                      {ch.accountNumber}
-                    </p>
-                  )}
-                  {ch.accountHolder && (
-                    <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                      a.n. {ch.accountHolder}
-                    </p>
-                  )}
-                </div>
-                {ch.accountNumber && (
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(ch.id, ch.accountNumber!)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#E0FBFC] text-[#0077B6] rounded-lg hover:bg-[#00B4D8] hover:text-white transition-all shrink-0 cursor-pointer"
-                  >
-                    {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{isCopied ? 'Tersalin' : 'Salin'}</span>
-                  </button>
-                )}
-              </div>
-
-              {qrSrc && (
-                <div className="flex justify-center">
-                  <img
-                    src={qrSrc}
-                    alt={`QRIS ${ch.name}`}
-                    className="w-52 h-52 object-contain rounded-xl bg-white p-2 border border-slate-200/80 shadow-xs"
-                  />
-                </div>
-              )}
-
-              {ch.instructions && (
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {ch.instructions}
-                </p>
-              )}
-            </div>
+            <button
+              key={ch.id}
+              type="button"
+              onClick={() => onSelectChannel(ch.id, ch.name)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                active
+                  ? 'border-[#0077B6] bg-[#E0FBFC] text-[#0077B6] shadow-xs dark:bg-[#0077B6]/20 dark:text-[#00B4D8]'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-[#00B4D8] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+              }`}
+            >
+              {ch.name}
+            </button>
           );
         })}
       </div>
+
+      {!selected ? (
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Pilih salah satu {method === 'QRIS' ? 'media pembayaran' : 'bank tujuan'} di atas untuk menampilkan detail pembayaran.
+        </p>
+      ) : (
+        <PaymentChannelCard channel={selected} />
+      )}
     </div>
   );
 };

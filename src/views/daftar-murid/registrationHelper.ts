@@ -59,6 +59,9 @@ export function buildStudentPayload(
     firstMeetSession: form.sessionName,
     instructorId: form.instructorId,
     paymentMethod: paymentMethodToApi(form.paymentMethod),
+    ...(form.paymentMethod !== 'Cash' && form.paymentChannelId
+      ? { paymentChannelId: form.paymentChannelId, paymentChannelName: form.paymentChannelName || undefined }
+      : {}),
     paymentProofUrl: proofUrl,
   };
 }

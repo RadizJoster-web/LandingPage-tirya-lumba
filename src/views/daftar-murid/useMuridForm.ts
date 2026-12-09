@@ -40,6 +40,8 @@ export function useMuridForm(
     if (d.sessionName) sel.setSessionName(d.sessionName);
     if (d.instructorId) sel.setInstructorId(d.instructorId);
     if (d.paymentMethod) sel.setPaymentMethod(d.paymentMethod);
+    if (d.paymentChannelId) sel.setPaymentChannelId(d.paymentChannelId);
+    if (d.paymentChannelName) sel.setPaymentChannelName(d.paymentChannelName);
   }, [userEmail]);
 
   const persistDraft = (nextStep?: 1 | 2 | 3, extra?: Record<string, unknown>) => {
@@ -52,7 +54,8 @@ export function useMuridForm(
         schoolOrOffice: bio.schoolOrOffice, shirtSize: bio.shirtSize,
         areaId: sel.areaId, locationId: sel.locationId, packageId: sel.packageId,
         firstMeetDate: sel.firstMeetDate, sessionName: sel.sessionName,
-        instructorId: sel.instructorId, paymentMethod: sel.paymentMethod, ...extra,
+        instructorId: sel.instructorId, paymentMethod: sel.paymentMethod,
+        paymentChannelId: sel.paymentChannelId, paymentChannelName: sel.paymentChannelName, ...extra,
       },
       userEmail,
     );

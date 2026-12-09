@@ -18,6 +18,8 @@ export interface StudentRegistrationPayload {
   firstMeetSession: string;
   instructorId: string;
   paymentMethod: PaymentMethodApi;
+  paymentChannelId?: string;
+  paymentChannelName?: string;
   paymentProofUrl: string;
 }
 
